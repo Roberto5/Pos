@@ -1,6 +1,6 @@
 is_global = true
-build_property.ProjectDir = /home/Roberto/workspace/Pos/Pos/
-build_property.ProjectDir = /home/Roberto/workspace/Pos/Pos/
+build_property.ProjectDir = /var/home/Roberto/workspace/Pos/Pos/
+build_property.ProjectDir = /var/home/Roberto/workspace/Pos/Pos/
 build_property.Mdk-IgnorePaths = obj/**/*;MDK/**/*;**/*.debug.cs
 build_property.RootNamespace = IngameScript
 build_property.EnableComHosting = 

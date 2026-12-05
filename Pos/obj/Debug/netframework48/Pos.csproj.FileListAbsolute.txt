@@ -5,3 +5,4 @@
 /var/home/Roberto/workspace/Pos/Pos/obj/Debug/netframework48/Pos.pdb
 /var/home/Roberto/workspace/Pos/Pos/bin/Debug/netframework48/Pos.dll
 /var/home/Roberto/workspace/Pos/Pos/bin/Debug/netframework48/Pos.pdb
+/var/home/Roberto/workspace/Pos/Pos/obj/Debug/netframework48/Pos.sourcelink.json
