@@ -1,0 +1,7 @@
+/var/home/Roberto/workspace/Pos/Pos/obj/Debug/netframework48/Pos.csproj.AssemblyReference.cache
+/var/home/Roberto/workspace/Pos/Pos/obj/Debug/netframework48/Pos.GeneratedMSBuildEditorConfig.editorconfig
+/var/home/Roberto/workspace/Pos/Pos/obj/Debug/netframework48/Pos.csproj.CoreCompileInputs.cache
+/var/home/Roberto/workspace/Pos/Pos/obj/Debug/netframework48/Pos.dll
+/var/home/Roberto/workspace/Pos/Pos/obj/Debug/netframework48/Pos.pdb
+/var/home/Roberto/workspace/Pos/Pos/bin/Debug/netframework48/Pos.dll
+/var/home/Roberto/workspace/Pos/Pos/bin/Debug/netframework48/Pos.pdb

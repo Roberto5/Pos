@@ -1,0 +1,28 @@
+# Monitoraggio della stampante
+
+## Configurazione
+
+Ogni proiettore da gestire deve avere nei Custom Data:
+
+```ini
+[Printer]
+name=Stampante1
+```
+
+Il nome deve essere univoco, non contenere parentesi quadre, `=` o ritorni a capo, e ogni stampante deve usare una griglia distinta. I proiettori senza `name`, con nomi duplicati o sulla stessa griglia vengono ignorati e segnalati sul Programmable Block.
+
+## Comandi
+
+- `start <nome>` avvia il monitoraggio della stampante.
+- `pause <nome>` mette in pausa il monitoraggio.
+- `stop <nome>` arresta il monitoraggio.
+
+Lo stato è salvato separatamente per nome in `Storage`. Uno stato `start` viene serializzato come `pause`, così il programma non riparte automaticamente dopo un riavvio.
+
+## Rilevamento e attesa
+
+Il programma confronta gli snapshot di `RemainingBlocksPerType` per segnalare l'avanzamento del blueprint. `requestedItems` somma i componenti richiesti da tutte le proiezioni attive configurate. Per rilevare un blocco in costruzione confronta invece gli elementi fisici rilevabili sulla griglia del proiettore; se appare un nuovo blocco incompleto, passa a `waitForWelding`. Dopo 5 secondi controlla i blocchi monitorati con `GetMissingComponents()` e `IsFullIntegrity`; ripete l'attesa se uno è ancora incompleto e torna a `start` quando tutti sono completi.
+
+Il Programmable Block non espone un'enumerazione generale di tutti gli `IMySlimBlock` della griglia. La scansione fisica usa perciò i blocchi terminali accessibili al terminal system e può non rilevare blocchi non terminali, per esempio blocchi armor. Il confronto del proiettore segnala i conteggi completati, ma non fornisce la posizione del blocco in costruzione.
+
+Il controllo del movimento di pistoni e saldatrici non è incluso.

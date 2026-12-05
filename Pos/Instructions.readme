@@ -1,0 +1,25 @@
+﻿R e a d m e
+-----------
+
+
+Only blocks whose name contains [debug] are considered. A single-surface display
+can route a category with this CustomData:
+
+[Log]
+display = Debug
+
+For blocks with multiple surfaces, configure each surface separately using its
+zero-based index:
+
+[Log.1]
+display = Debug
+
+[Log.3]
+display = Error
+
+If no indexed sections are present, a multi-surface block uses surface 0 by
+default (and shows all categories unless [Log] display is set). Once an indexed
+section is present, only surfaces with their own [Log.N] display setting show
+logs; unconfigured surfaces stay blank. The display name must match a log
+category, such as Debug or Error. A single-surface display without a setting
+continues to show all categories.
