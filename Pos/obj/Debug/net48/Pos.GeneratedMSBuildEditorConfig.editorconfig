@@ -18,6 +18,9 @@ build_metadata.Compile.MdkProjectFile = true
 [/var/home/Roberto/workspace/Pos/Pos/Program.cs]
 build_metadata.Compile.MdkProjectFile = true
 
+[/var/home/Roberto/workspace/Pos/Pos/projector.cs]
+build_metadata.Compile.MdkProjectFile = true
+
 [/home/Roberto/workspace/shared file/log.cs]
 build_metadata.Compile.MdkProjectFile = true
 
