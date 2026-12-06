@@ -7,6 +7,9 @@ Ogni proiettore da gestire deve avere nei Custom Data:
 ```ini
 [Printer]
 name=Stampante1
+--optional
+step=2.5 or 0.5 
+type=3axis or rotor
 ```
 
 Il nome deve essere univoco, non contenere parentesi quadre, `=` o ritorni a capo, e ogni stampante deve usare una griglia distinta. I proiettori senza `name`, con nomi duplicati o sulla stessa griglia vengono ignorati e segnalati sul Programmable Block.

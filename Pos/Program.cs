@@ -96,7 +96,7 @@ namespace IngameScript
                     ? state.pause
                     : printer.State;
                 ini.Set(getPrinterStateSection(printer.Name), "StateOfPrinter", stateToSave.ToString());
-                ini.Set(getPrinterStateSection(printer.Name), "Step", printer.step);
+                ini.Set(getPrinterStateSection(printer.Name), "Step", printer.currentStep);
             }
 
             Storage = ini.ToString();
@@ -236,7 +236,7 @@ namespace IngameScript
                 if (printer.State == state.stop)
                 {
                     Runtime.UpdateFrequency = UpdateFrequency.None;
-                    printer.step = 0;
+                    printer.currentStep = 0;
                 }
                 if (printer.State == state.pause)
                 {

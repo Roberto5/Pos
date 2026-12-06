@@ -35,15 +35,26 @@ namespace IngameScript
             public TimeSpan WaitElapsed;
             public bool HasRemainingSnapshot;
             public bool SkipWaitElapsedOnce;
-            public int step = 0;
+            public int currentStep = 0;
+            private float step = 0;
             public List<IMyShipWelder> welders = new List<IMyShipWelder>();
             public List<IMyLightingBlock> lights = new List<IMyLightingBlock>();
             public Piston pistonX;
             public Piston pistonY;
             public Piston pistonZ;
             public Rotor rotorX;
-            public Rotor rotorY;
-            public Rotor rotorZ;
+            /**
+            *
+            */
+
+          public PrinterMonitor(string name, IMyProjector projector)
+            {
+                this.Name = name;
+                this.Projector=projector;
+                MyIni ini=getINI(projector);
+                this.step=ini.Get("Printer", "step").ToSingle();
+                if (this.step<=0) this.step=2.5f;
+            }
             /**
             * Finds and initializes printer objects (welders and lights) based on the specified printer name.
             * ogni stampante ha un gruppo di blocchi con lo stesso nome contentente saldatrici e luci
@@ -79,8 +90,6 @@ namespace IngameScript
                 pistonY = Program.Piston.CreateOrNull(Name + "_py");
                 pistonZ = Program.Piston.CreateOrNull(Name + "_pz");
                 rotorX = Program.Rotor.CreateOrNull(Name + "_rx");
-                rotorY = Program.Rotor.CreateOrNull(Name + "_ry");
-                rotorZ = Program.Rotor.CreateOrNull(Name + "_rz");
             }
             /**
                 * Initializes the printer monitor by discovering all relevant blocks and setting the initial state.

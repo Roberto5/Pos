@@ -182,8 +182,7 @@ namespace IngameScript
                 PrinterMonitor printer;
                 if (!printers.TryGetValue(candidate.Name, out printer))
                 {
-                    printer = new PrinterMonitor();
-                    printer.Name = candidate.Name;
+                    printer = new PrinterMonitor(candidate.Name,candidate.Projector);
                     printer.State = loadPrinterState(candidate.Name, candidates.Count);
                     printer.SkipWaitElapsedOnce = printer.State == state.waitForWelding;
                     printers.Add(candidate.Name, printer);
