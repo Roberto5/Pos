@@ -271,6 +271,3 @@ salvato se viene riconosciuto dall'enum.
 - Modalità `axis` presume che `pistonX` e `pistonY` siano disponibili per
   calcolare il passo. Modalità `rotor` presume che `pistonZ` sia disponibile
   nel controllo operativo.
-
-- `beginPrinter()` deve essere rieseguito dopo modifiche significative dello
-  stato costruito se si vuole rigenerare la base iniziale `KnownBlocks`.
