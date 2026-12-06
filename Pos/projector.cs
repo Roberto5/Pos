@@ -195,43 +195,5 @@ namespace IngameScript
 
             return activePrinters;
         }
-        bool updateRemainingBlockSnapshot(PrinterMonitor printer)
-        {
-            Dictionary<string, int> currentCounts = new Dictionary<string, int>();
-            bool blueprintAdvanced = false;
-
-            foreach (var remainingBlock in printer.Projector.RemainingBlocksPerType)
-            {
-                string blockId = remainingBlock.Key.ToString();
-                currentCounts[blockId] = remainingBlock.Value;
-            }
-
-            if (printer.HasRemainingSnapshot)
-            {
-                foreach (KeyValuePair<string, int> previousCount in printer.RemainingBlockCounts)
-                {
-                    int currentCount;
-                    if (!currentCounts.TryGetValue(previousCount.Key, out currentCount))
-                    {
-                        currentCount = 0;
-                    }
-
-                    if (currentCount < previousCount.Value)
-                    {
-                        blueprintAdvanced = true;
-                        break;
-                    }
-                }
-            }
-
-            printer.RemainingBlockCounts.Clear();
-            foreach (KeyValuePair<string, int> blockCount in currentCounts)
-            {
-                printer.RemainingBlockCounts.Add(blockCount.Key, blockCount.Value);
-            }
-            printer.HasRemainingSnapshot = true;
-
-            return blueprintAdvanced;
-        }
     }
 }

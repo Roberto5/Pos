@@ -126,12 +126,12 @@ namespace IngameScript
             for (int printerIndex = 0; printerIndex < activePrinters.Count; printerIndex++)
             {
                 PrinterMonitor printer = activePrinters[printerIndex];
-                bool blueprintAdvanced = updateRemainingBlockSnapshot(printer);
+                bool blueprintAdvanced = printer.updateRemainingBlockSnapshot();
                 accumulateBlueprint(printer.Projector);
 
                 if (printer.State == state.start || printer.State == state.waitForWelding)
                 {
-                    updateConstructionState(printer);
+                    printer.updateConstructionState(this);
                 }
 
                 L.Print(printer.Name + ": " + printer.State
@@ -227,8 +227,8 @@ namespace IngameScript
             if (command == "start")
             {
                 Runtime.UpdateFrequency = UpdateFrequency.Update10;
-                findPinterObj(printer);
-                beginPrinter(printer);
+                printer.findPinterObj();
+                printer.beginPrinter();
             }
             else
             {
@@ -252,145 +252,6 @@ namespace IngameScript
             }
 
             Save();
-        }
-
-        void beginPrinter(PrinterMonitor printer)
-        {
-            printer.KnownBlocks.Clear();
-            printer.IncompleteBlocks.Clear();
-            printer.WaitElapsed = TimeSpan.Zero;
-
-            List<IMyTerminalBlock> terminalBlocks = getGridTerminalBlocks(printer.Projector.CubeGrid.EntityId);
-            for (int blockIndex = 0; blockIndex < terminalBlocks.Count; blockIndex++)
-            {
-                IMySlimBlock block = printer.Projector.CubeGrid.GetCubeBlock(terminalBlocks[blockIndex].Position);
-                if (block == null)
-                {
-                    continue;
-                }
-
-                printer.KnownBlocks.Add(block.Position);
-                if (isBlockIncomplete(block))
-                {
-                    printer.IncompleteBlocks.Add(block.Position);
-                }
-            }
-
-            printer.State = printer.IncompleteBlocks.Count > 0
-                ? state.waitForWelding
-                : state.start;
-            printer.SkipWaitElapsedOnce = printer.State == state.waitForWelding;
-        }
-
-        void updateConstructionState(PrinterMonitor printer)
-        {
-            bool wasWaiting = printer.State == state.waitForWelding;
-            bool enteredWait = false;
-            List<IMyTerminalBlock> terminalBlocks = getGridTerminalBlocks(printer.Projector.CubeGrid.EntityId);
-            HashSet<Vector3I> presentPositions = new HashSet<Vector3I>();
-            Dictionary<Vector3I, IMySlimBlock> blocksByPosition =
-                new Dictionary<Vector3I, IMySlimBlock>();
-
-            for (int blockIndex = 0; blockIndex < terminalBlocks.Count; blockIndex++)
-            {
-                IMySlimBlock block = printer.Projector.CubeGrid.GetCubeBlock(terminalBlocks[blockIndex].Position);
-                if (block == null)
-                {
-                    continue;
-                }
-
-                Vector3I position = block.Position;
-                presentPositions.Add(position);
-                blocksByPosition[position] = block;
-
-                bool isNewBlock = !printer.KnownBlocks.Contains(position);
-                if (isNewBlock && isBlockIncomplete(block))
-                {
-                    printer.IncompleteBlocks.Add(position);
-                    if (!wasWaiting)
-                    {
-                        printer.State = state.waitForWelding;
-                        enteredWait = true;
-                    }
-                }
-            }
-
-            printer.KnownBlocks.Clear();
-            foreach (Vector3I position in presentPositions)
-            {
-                printer.KnownBlocks.Add(position);
-            }
-
-            if (enteredWait)
-            {
-                printer.WaitElapsed = TimeSpan.Zero;
-                Save();
-                return;
-            }
-
-            if (!wasWaiting && printer.State != state.waitForWelding)
-            {
-                return;
-            }
-
-            if (printer.SkipWaitElapsedOnce)
-            {
-                printer.SkipWaitElapsedOnce = false;
-                return;
-            }
-
-            if (wasWaiting)
-            {
-                printer.WaitElapsed += Runtime.TimeSinceLastRun;
-                if (printer.WaitElapsed.TotalSeconds < 5)
-                {
-                    return;
-                }
-            }
-
-            bool allComplete = true;
-            List<Vector3I> completedBlocks = new List<Vector3I>();
-            foreach (Vector3I position in printer.IncompleteBlocks)
-            {
-                IMySlimBlock block;
-                if (!blocksByPosition.TryGetValue(position, out block))
-                {
-                    completedBlocks.Add(position);
-                    continue;
-                }
-
-                if (isBlockIncomplete(block))
-                {
-                    allComplete = false;
-                }
-                else
-                {
-                    completedBlocks.Add(position);
-                }
-            }
-
-            for (int blockIndex = 0; blockIndex < completedBlocks.Count; blockIndex++)
-            {
-                printer.IncompleteBlocks.Remove(completedBlocks[blockIndex]);
-            }
-
-            if (allComplete && printer.IncompleteBlocks.Count == 0)
-            {
-                printer.State = state.start;
-                printer.WaitElapsed = TimeSpan.Zero;
-                Save();
-            }
-            else if (wasWaiting)
-            {
-                printer.WaitElapsed = TimeSpan.Zero;
-            }
-        }
-
-        bool isBlockIncomplete(IMySlimBlock block)
-        {
-            Dictionary<string, int> missingComponents = new Dictionary<string, int>();
-            block.GetMissingComponents(missingComponents);
-            return missingComponents.Count > 0 || !block.IsFullIntegrity;
         }
 
         string getPrinterStateSection(string printerName)

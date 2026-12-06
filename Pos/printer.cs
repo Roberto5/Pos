@@ -44,46 +44,226 @@ namespace IngameScript
             public Rotor rotorX;
             public Rotor rotorY;
             public Rotor rotorZ;
-        }
-        /**
+            /**
             * Finds and initializes printer objects (welders and lights) based on the specified printer name.
             * ogni stampante ha un gruppo di blocchi con lo stesso nome contentente saldatrici e luci
-            *poi un gruppo nome_px o nome_py o nome_pz con i pistoni e un gruppo nome_rx o nome_ry o nome_rz
+            * poi un gruppo nome_px o nome_py o nome_pz con i pistoni e un gruppo nome_rx o nome_ry o nome_rz
             * con i rotori
-            * @param printerName The name of the printer to find and initialize.
             */
-        public void findPinterObj(PrinterMonitor printer)
-        {
-
-            List<IMyTerminalBlock> printerBlock = getBlocks(printer.Name);
-            foreach (IMyTerminalBlock block in printerBlock)
+            public void findPinterObj()
             {
-                if (block is IMyShipWelder)
+                List<IMyTerminalBlock> printerBlock = Program.getBlocks(Name);
+                foreach (IMyTerminalBlock block in printerBlock)
                 {
-                    printer.welders.Add(block as IMyShipWelder);
-                }
-                if (block is IMyLightingBlock)
-                {
-                    IMyLightingBlock light = block as IMyLightingBlock;
-                    //@todo considerare se inizializzare enabled
-                    //light.Enabled = false;
-                    light.Color = new Color(0, 180, 255); // RGB
-                    if (block is IMyInteriorLight)
+                    if (block is IMyShipWelder)
                     {
-                        light.BlinkIntervalSeconds = 1f;
+                        welders.Add(block as IMyShipWelder);
                     }
-                    else light.BlinkIntervalSeconds = 0f;
-                    light.BlinkLength = 0.3f;
-                    light.BlinkOffset = 0f;
-                    printer.lights.Add(light);
+                    if (block is IMyLightingBlock)
+                    {
+                        IMyLightingBlock light = block as IMyLightingBlock;
+                        //@todo considerare se inizializzare enabled
+                        //light.Enabled = false;
+                        light.Color = new Color(0, 180, 255); // RGB
+                        if (block is IMyInteriorLight)
+                        {
+                            light.BlinkIntervalSeconds = 1f;
+                        }
+                        else light.BlinkIntervalSeconds = 0f;
+                        light.BlinkLength = 0.3f;
+                        light.BlinkOffset = 0f;
+                        lights.Add(light);
+                    }
+                }
+                pistonX = Program.Piston.CreateOrNull(Name + "_px");
+                pistonY = Program.Piston.CreateOrNull(Name + "_py");
+                pistonZ = Program.Piston.CreateOrNull(Name + "_pz");
+                rotorX = Program.Rotor.CreateOrNull(Name + "_rx");
+                rotorY = Program.Rotor.CreateOrNull(Name + "_ry");
+                rotorZ = Program.Rotor.CreateOrNull(Name + "_rz");
+            }
+            /**
+                * Initializes the printer monitor by discovering all relevant blocks and setting the initial state.
+                */
+            public void beginPrinter()
+            {
+                KnownBlocks.Clear();
+                IncompleteBlocks.Clear();
+                WaitElapsed = TimeSpan.Zero;
+
+                List<IMyTerminalBlock> terminalBlocks =
+                    Program.getGridTerminalBlocks(Projector.CubeGrid.EntityId);
+                for (int blockIndex = 0; blockIndex < terminalBlocks.Count; blockIndex++)
+                {
+                    IMySlimBlock block = Projector.CubeGrid.GetCubeBlock(terminalBlocks[blockIndex].Position);
+                    if (block == null)
+                    {
+                        continue;
+                    }
+
+                    KnownBlocks.Add(block.Position);
+                    if (isBlockIncomplete(block))
+                    {
+                        IncompleteBlocks.Add(block.Position);
+                    }
+                }
+
+                State = IncompleteBlocks.Count > 0
+                    ? state.waitForWelding
+                    : state.start;
+                SkipWaitElapsedOnce = State == state.waitForWelding;
+            }
+            /**
+                * Updates the construction state of the printer based on the current state of the projected blocks.
+                * @param program The Program instance to access runtime information.
+                */
+            public void updateConstructionState(Program program)
+            {
+                bool wasWaiting = State == state.waitForWelding;
+                bool enteredWait = false;
+                List<IMyTerminalBlock> terminalBlocks = getGridTerminalBlocks(Projector.CubeGrid.EntityId);
+                HashSet<Vector3I> presentPositions = new HashSet<Vector3I>();
+                Dictionary<Vector3I, IMySlimBlock> blocksByPosition =
+                    new Dictionary<Vector3I, IMySlimBlock>();
+
+                for (int blockIndex = 0; blockIndex < terminalBlocks.Count; blockIndex++)
+                {
+                    IMySlimBlock block = Projector.CubeGrid.GetCubeBlock(terminalBlocks[blockIndex].Position);
+                    if (block == null)
+                    {
+                        continue;
+                    }
+
+                    Vector3I position = block.Position;
+                    presentPositions.Add(position);
+                    blocksByPosition[position] = block;
+
+                    bool isNewBlock = !KnownBlocks.Contains(position);
+                    if (isNewBlock && isBlockIncomplete(block))
+                    {
+                        IncompleteBlocks.Add(position);
+                        if (!wasWaiting)
+                        {
+                            State = state.waitForWelding;
+                            enteredWait = true;
+                        }
+                    }
+                }
+
+                KnownBlocks.Clear();
+                foreach (Vector3I position in presentPositions)
+                {
+                    KnownBlocks.Add(position);
+                }
+
+                if (enteredWait)
+                {
+                    WaitElapsed = TimeSpan.Zero;
+                    return;
+                }
+
+                if (!wasWaiting && State != state.waitForWelding)
+                {
+                    return;
+                }
+
+                if (SkipWaitElapsedOnce)
+                {
+                    SkipWaitElapsedOnce = false;
+                    return;
+                }
+
+                if (wasWaiting)
+                {
+                    WaitElapsed += program.Runtime.TimeSinceLastRun;
+                    if (WaitElapsed.TotalSeconds < 5)
+                    {
+                        return;
+                    }
+                }
+
+                bool allComplete = true;
+                List<Vector3I> completedBlocks = new List<Vector3I>();
+                foreach (Vector3I position in IncompleteBlocks)
+                {
+                    IMySlimBlock block;
+                    if (!blocksByPosition.TryGetValue(position, out block))
+                    {
+                        completedBlocks.Add(position);
+                        continue;
+                    }
+
+                    if (isBlockIncomplete(block))
+                    {
+                        allComplete = false;
+                    }
+                    else
+                    {
+                        completedBlocks.Add(position);
+                    }
+                }
+
+                for (int blockIndex = 0; blockIndex < completedBlocks.Count; blockIndex++)
+                {
+                    IncompleteBlocks.Remove(completedBlocks[blockIndex]);
+                }
+
+                if (allComplete && IncompleteBlocks.Count == 0)
+                {
+                    State = state.start;
+                    WaitElapsed = TimeSpan.Zero;
+                }
+                else if (wasWaiting)
+                {
+                    WaitElapsed = TimeSpan.Zero;
                 }
             }
-            printer.pistonX = Piston.CreateOrNull(printer.Name + "_px");
-            printer.pistonY = Piston.CreateOrNull(printer.Name + "_py");
-            printer.pistonZ = Piston.CreateOrNull(printer.Name + "_pz");
-            printer.rotorX = Rotor.CreateOrNull(printer.Name + "_rx");
-            printer.rotorY = Rotor.CreateOrNull(printer.Name + "_ry");
-            printer.rotorZ = Rotor.CreateOrNull(printer.Name + "_rz");
+
+            public bool updateRemainingBlockSnapshot()
+            {
+                Dictionary<string, int> currentCounts = new Dictionary<string, int>();
+                bool blueprintAdvanced = false;
+
+                foreach (var remainingBlock in Projector.RemainingBlocksPerType)
+                {
+                    string blockId = remainingBlock.Key.ToString();
+                    currentCounts[blockId] = remainingBlock.Value;
+                }
+
+                if (HasRemainingSnapshot)
+                {
+                    foreach (KeyValuePair<string, int> previousCount in RemainingBlockCounts)
+                    {
+                        int currentCount;
+                        if (!currentCounts.TryGetValue(previousCount.Key, out currentCount))
+                        {
+                            currentCount = 0;
+                        }
+
+                        if (currentCount < previousCount.Value)
+                        {
+                            blueprintAdvanced = true;
+                            break;
+                        }
+                    }
+                }
+
+                RemainingBlockCounts.Clear();
+                foreach (KeyValuePair<string, int> blockCount in currentCounts)
+                {
+                    RemainingBlockCounts.Add(blockCount.Key, blockCount.Value);
+                }
+                HasRemainingSnapshot = true;
+
+                return blueprintAdvanced;
+            }
+
+            bool isBlockIncomplete(IMySlimBlock block)
+            {
+                Dictionary<string, int> missingComponents = new Dictionary<string, int>();
+                block.GetMissingComponents(missingComponents);
+                return missingComponents.Count > 0 || !block.IsFullIntegrity;
+            }
         }
     }
 }
