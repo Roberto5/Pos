@@ -25,7 +25,7 @@ namespace IngameScript
     {
 
         #region mdk preserve
-        enum state
+        public enum state
         {
             stop,
             start,
@@ -96,6 +96,7 @@ namespace IngameScript
                     ? state.pause
                     : printer.State;
                 ini.Set(getPrinterStateSection(printer.Name), "StateOfPrinter", stateToSave.ToString());
+                ini.Set(getPrinterStateSection(printer.Name), "Step", printer.step);
             }
 
             Storage = ini.ToString();
@@ -114,12 +115,14 @@ namespace IngameScript
 
             List<string> configurationErrors = new List<string>();
             List<PrinterMonitor> activePrinters = discoverPrinters(configurationErrors);
+            //@todo cercare il gruppo nome printer e gestire le stampanti attive
+            
             processPrinterCommand(argument, activePrinters);
 
             requestedItems.Clear();
             unsupportedBlocks.Clear();
             hasUnsupportedBlocks = false;
-
+            // controllo lo stato di tutte le stampanti attive
             for (int printerIndex = 0; printerIndex < activePrinters.Count; printerIndex++)
             {
                 PrinterMonitor printer = activePrinters[printerIndex];
@@ -224,6 +227,7 @@ namespace IngameScript
             if (command == "start")
             {
                 Runtime.UpdateFrequency = UpdateFrequency.Update10;
+                findPinterObj(printer);
                 beginPrinter(printer);
             }
             else
@@ -232,9 +236,13 @@ namespace IngameScript
                 if (printer.State == state.stop)
                 {
                     Runtime.UpdateFrequency = UpdateFrequency.None;
+                    printer.step = 0;
                 }
                 if (printer.State == state.pause)
                 {
+                    //salvo step in storage
+                    
+                    Storage = ini.ToString();
                     Runtime.UpdateFrequency = UpdateFrequency.Update100;
                 }
                 printer.KnownBlocks.Clear();

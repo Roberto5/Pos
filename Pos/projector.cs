@@ -23,18 +23,7 @@ namespace IngameScript
 {
     public partial class Program : MyGridProgram
     {
-         class PrinterMonitor
-        {
-            public string Name;
-            public IMyProjector Projector;
-            public state State;
-            public HashSet<Vector3I> KnownBlocks = new HashSet<Vector3I>();
-            public HashSet<Vector3I> IncompleteBlocks = new HashSet<Vector3I>();
-            public Dictionary<string, int> RemainingBlockCounts = new Dictionary<string, int>();
-            public TimeSpan WaitElapsed;
-            public bool HasRemainingSnapshot;
-            public bool SkipWaitElapsedOnce;
-        }
+         
         class ProjectorCandidate
         {
             public string Name;
@@ -112,6 +101,11 @@ namespace IngameScript
 
             hasUnsupportedBlocks = unsupportedBlocks.Count > 0;
         }
+        /**
+         * Discovers all printers on the grid and returns a list of active printer monitors.
+         * @param configurationErrors A list to collect configuration errors.
+         * @return A list of active printer monitors.
+         */
         List<PrinterMonitor> discoverPrinters(List<string> configurationErrors)
         {
             List<IMyProjector> projectorsOnGrid = new List<IMyProjector>();
