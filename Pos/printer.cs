@@ -23,12 +23,18 @@ namespace IngameScript
 {
     public partial class Program : MyGridProgram
     {
-        
+
+        /**
+         * Monitors and controls a printer associated with an IMyProjector.
+         * It tracks construction state and controls welders, lights, pistons
+         * and rotors belonging to the named printer.
+         */
         public class PrinterMonitor
         {
             public string Name;
             public IMyProjector Projector;
             public state State;
+            public float Velocity = 0.5f;
             public HashSet<Vector3I> KnownBlocks = new HashSet<Vector3I>();
             public HashSet<Vector3I> IncompleteBlocks = new HashSet<Vector3I>();
             public Dictionary<string, int> RemainingBlockCounts = new Dictionary<string, int>();
@@ -39,61 +45,190 @@ namespace IngameScript
             private float step = 0;
             public List<IMyShipWelder> welders = new List<IMyShipWelder>();
             public List<IMyLightingBlock> lights = new List<IMyLightingBlock>();
+            public List<IMySensorBlock> sensors = new List<IMySensorBlock>();
             public Piston pistonX;
             public Piston pistonY;
             public Piston pistonZ;
             public Rotor rotorX;
-            public typePrinter type=typePrinter.axis;
-            /**
-            *
-            */
+            public typePrinter type = typePrinter.axis;
 
-          public PrinterMonitor(string name, IMyProjector projector)
+            /**
+             * Creates a printer monitor and loads its step and mechanical type
+             * from the printer section in the projector Custom Data.
+             * @param name Unique printer name.
+             * @param projector Projector that provides the grid and blueprint.
+             */
+            public PrinterMonitor(string name, IMyProjector projector)
             {
                 this.Name = name;
-                this.Projector=projector;
-                MyIni ini=getINI(projector);
-                this.step=ini.Get("Printer", "step").ToSingle();
-                this.type=ini.Get("Printer","type").ToString()=="rotor"? typePrinter.rotor : typePrinter.axis;
-                if (this.step<=0) this.step=2.5f;
+                this.Projector = projector;
+                MyIni ini = getINI(projector);
+                this.step = ini == null ? 2.5f : ini.Get("Printer", "step").ToSingle();
+                this.type = ini != null
+                    && ini.Get("Printer", "type").ToString() == "rotor"
+                    ? typePrinter.rotor
+                    : typePrinter.axis;
+                if (this.step <= 0) this.step = 2.5f;
             }
+
             /**
-            * avvia la stampante
-            */
+             * Starts or resumes the printer, discovers its controlled blocks,
+             * initializes construction tracking and enables welders and lights.
+             * The already assigned or persisted currentStep is preserved.
+             */
             public void start()
             {
-                this.findPinterObj();
+                this.State = state.start;
+                this.findPrinterObj();
                 this.beginPrinter();
-                this.State=state.start;
-                //do something
 
+                this.welder(true);
+                this.light(true);
+                this.sensors.ForEach(sensor => sensor.Enabled = true);
+                //do something
+                if (this.type == typePrinter.axis)
+                {
+                    if (this.currentStep == 0) //first time
+                    {
+                        this.currentStep += (int)(this.pistonX?.MaxLimit ?? 0 / this.step);
+                        this.currentStep += (int)(this.pistonY?.MaxLimit ?? 0 / this.step);
+                        this.currentStep += (int)(this.pistonZ?.MaxLimit ?? 0 / this.step);
+                        this.pistonX?.extend();
+                        this.pistonY?.extend();
+                        this.pistonZ?.extend();
+                    }
+                }
+                else //rotor
+                {
+                    float z = this.currentStep * this.step;
+                    if (this.pistonZ != null)
+                    {
+                        this.pistonZ.v = this.Velocity;
+                        this.pistonZ.go(z);
+                    }
+                    else L.Error("pistonZ not found");
+                    if (this.pistonY != null)
+                    {
+                        this.pistonY.v = this.Velocity;
+                        this.pistonY.retract();
+                    }
+                    else L.Error("pistonY not found");
+                    if (this.rotorX!=null) this.rotorX.on(this.Velocity);
+                    else L.Error("rotorX not found");
+                }
             }
             public void stop()
             {
-                this.State=state.stop;
+                this.State = state.goHome;
                 this.currentStep = 0;
+                this.welder(false);
+                this.sensors.ForEach(sensor => sensor.Enabled = false);
                 this.KnownBlocks.Clear();
                 this.IncompleteBlocks.Clear();
                 this.WaitElapsed = TimeSpan.Zero;
                 this.SkipWaitElapsedOnce = false;
                 //go home
+                if (this.type == typePrinter.axis)
+                {
+                    this.pistonX?.go(0);
+                    this.pistonY?.go(0);
+                    this.pistonZ?.go(0);
+
+                }
+                else //rotor
+                {
+                    this.pistonY?.extend();
+                    this.rotorX?.off();
+                }
             }
             public void pause()
             {
-                this.State=state.pause;
+                this.State = state.pause;
+                //mettiamo in pausa la saldatrice durante la pausa?
+                //this.welder(false);
                 //stop piston or motor
+                this.pistonX?.off();
+                this.pistonY?.off();
+                this.pistonZ?.off();
+                this.rotorX?.off();
             }
-            
+            /**
+            * controlla il movimento
+            */
+            public void control()
+            {
+                bool b = false;
+                if (this.State == state.goHome)
+                {
+                    if (this.type == typePrinter.axis)
+                    {
+                        b = this.pistonZ?.go(0) ?? true;
+                        b = b && (this.pistonY?.go(0) ?? true);
+                        b = b && (this.pistonX?.go(0) ?? true);
+                    }
+                    else //rotor
+                    {
+                        if (this.pistonY.x == this.pistonY.MaxLimit)
+                            b = this.pistonZ?.go(0) ?? true;
+                    }
+                    if (b) this.State = state.stop;
+                }
+                if (this.State == state.start)// todo something
+                {
+                    if (this.type == typePrinter.axis)
+                    {
+                        /*step = x + y * maxx + z * maxx * maxy
+                            int x = step % maxx;
+                            int y = (step / maxx) % maxy;
+                            int z = step / (maxx * maxy);
+                        */
+                        int x = this.currentStep % (int)this.pistonX.MaxLimit;
+                        int y = (this.currentStep / (int)this.pistonX.MaxLimit) % (int)this.pistonY.MaxLimit;
+                        int z = this.currentStep / (int)(this.pistonX.MaxLimit * this.pistonY.MaxLimit);
+                        b = this.pistonX?.go(x * this.step) ?? true;
+                        b = b && (this.pistonY?.go(y * this.step) ?? true);
+                        b = b && (this.pistonZ?.go(z * this.step) ?? true);
+                        if (b&&(this.currentStep>0)) this.currentStep--;
+                    }
+                    else //rotor
+                    {
+                        if (this.pistonZ != null)
+                        {
+                            if (this.pistonZ.go((int)(this.currentStep * this.step))) this.currentStep++;
+                        }
+                    }
+                }
+                if (this.State == state.waitForWelding) //mi fermo in attesa di completare il processo di soldatura
+                {
+                    if (this.type == typePrinter.axis) this.pistonY?.off();
+                    this.pistonX?.off();
+                    this.pistonZ?.off();
+                }
+            }
+            public void light(bool state)
+            {
+                //@todo gestire colori
+                this.lights.ForEach(light => light.Enabled = state);
+            }
+
+            public void welder(bool state)
+            {
+                this.welders.ForEach(welder => welder.Enabled = state);
+            }
+
             /**
             * Finds and initializes printer objects (welders and lights) based on the specified printer name.
             * ogni stampante ha un gruppo di blocchi con lo stesso nome contentente saldatrici e luci
             * poi un gruppo nome_px o nome_py o nome_pz con i pistoni e un gruppo nome_rx o nome_ry o nome_rz
             * con i rotori
             */
-            public void findPinterObj()
+            public void findPrinterObj()
             {
+                this.welders.Clear();
+                this.lights.Clear();
+                this.sensors.Clear();
                 List<IMyTerminalBlock> printerBlock = Program.getBlocks(Name);
-                if (printerBlock==null) return;
+                if (printerBlock == null) return;
                 foreach (IMyTerminalBlock block in printerBlock)
                 {
                     if (block is IMyShipWelder)
@@ -114,6 +249,10 @@ namespace IngameScript
                         light.BlinkLength = 0.3f;
                         light.BlinkOffset = 0f;
                         lights.Add(light);
+                    }
+                    if (block is IMySensorBlock)
+                    {
+                        this.sensors.Add(block as IMySensorBlock);
                     }
                 }
                 pistonX = Program.Piston.CreateOrNull(Name + "_px");

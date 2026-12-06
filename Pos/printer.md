@@ -1,0 +1,276 @@
+# Classe `PrinterMonitor`
+
+`PrinterMonitor` controlla una stampante 3D costruita in *Space Engineers*.
+È associata a un `IMyProjector` e coordina il movimento degli attuatori,
+saldatrici, luci e sensori della stampante identificata dal nome.
+
+La classe è annidata in `Program` ed è usata insieme alle classi `Piston`,
+`Rotor`, agli enum `state` e `typePrinter` e al rilevamento dei proiettori
+implementato in `Program`.
+
+## Configurazione
+
+Il proiettore deve contenere nei Custom Data una sezione INI valida:
+
+```ini
+[Printer]
+name=Stampante1
+step=2.5
+type=axis
+```
+
+| Chiave | Tipo | Predefinito | Descrizione |
+| --- | --- | --- | --- |
+| `name` | Testo | Nessuno | Nome univoco della stampante. È valido solo se non vuoto e non contiene `[`, `]`, `=`, CR o LF. |
+| `step` | Float | `2.5` | Spostamento fra una posizione di costruzione e la successiva, in metri. |
+| `type` | Testo | `axis` | Modalità `axis` oppure `rotor`. |
+
+Se `step` è mancante o minore o uguale a zero, il costruttore usa `2.5`.
+Qualsiasi valore diverso da `rotor` viene interpretato come modalità `axis`.
+
+Il nome deve essere univoco fra i proiettori configurati e ogni stampante deve
+usare una griglia distinta. Questi controlli sono effettuati dal programma
+prima della creazione o riutilizzo del monitor.
+
+## Gruppi e nomi dei blocchi
+
+`findPrinterObj()` cerca tutti i blocchi terminali il cui gruppo ha il nome
+espresso da `Name`. Nei blocchi trovati, separa:
+
+- `IMyShipWelder` nella lista `welders`;
+- `IMyLightingBlock` nella lista `lights`;
+- `IMySensorBlock` nella lista `sensors`.
+
+Gli attuatori sono cercati con le convenzioni seguenti:
+
+| Campo | Nome cercato |
+| --- | --- |
+| `pistonX` | `<nome>_px` |
+| `pistonY` | `<nome>_py` |
+| `pistonZ` | `<nome>_pz` |
+| `rotorX` | `<nome>_rx` |
+
+Quando vengono trovate luci, vengono configurate con colore azzurro
+`(0, 180, 255)`. Le luci interne ricevono lampeggio con intervallo di un secondo;
+le altre luci hanno lampeggio disabilitato tramite intervallo zero.
+
+I sensori vengono attivati all'avvio e disattivati da `stop()`.
+
+## Costruzione
+
+```csharp
+PrinterMonitor printer = new PrinterMonitor("Stampante1", projector);
+```
+
+Il costruttore riceve il nome e il proiettore, legge `step` e `type` dai Custom
+Data del proiettore e inizializza il wrapper delle coordinate. La velocità
+predefinita degli attuatori è `0.5`.
+
+### Metodo `start()`
+
+Avvia o riprende la stampante:
+
+1. imposta lo stato a `state.start`;
+2. cerca nuovamente blocchi e attuatori;
+3. inizializza il monitoraggio dei blocchi presenti;
+4. abilita saldatrici e luci;
+5. abilita i sensori;
+6. inizializza o riprende `currentStep`.
+
+In modalità `axis`, il primo avvio richiama `extend()` sui pistoni X, Y e Z
+senza attendere il completamento. In modalità `rotor`, porta Z alla posizione
+corrispondente allo step corrente, ritrae Y, avvia il rotore X e segnala l'errore
+se Z,Y o rotorX non sono stati trovati.
+
+Il valore `currentStep` già assegnato o ripristinato viene preservato da
+`start()`.
+
+### Metodo `pause()`
+
+Imposta `state.pause` e ferma i pistoni X, Y, Z e il rotore X. Non modifica
+direttamente il valore `currentStep`, quindi una successiva ripresa può continuare
+dalla posizione memorizzata.
+
+### Metodo `stop()`
+
+Imposta `state.goHome`, azzera `currentStep`, disabilita saldatrici e sensori,
+cancella gli snapshot dei blocchi e ferma il monitoraggio dell'attesa.
+
+In modalità `axis` chiede a tutti i pistoni di raggiungere zero. In modalità
+`rotor` estende Y e arresta il rotore X. 
+
+## Stati
+
+`PrinterMonitor.State` usa l'enum `state` definito in `Program`:
+
+| Stato | Significato | luci |
+| --- | --- |
+| `stop` | Stampante fermata e, in modalità `axis`, eventualmente già rientrata in posizione zero. | Niente |
+| `goHome` | Movimento verso la posizione iniziale. | lampeggianti verdi |
+| `start` | Stato operativo: controllo della posizione e monitoraggio della costruzione. | lampeggianti gialle |
+| `pause` | Movimento degli attuatori fermato da `pause()`. | lampeggianti blu |
+| `error` | Stato disponibile al programma, ma non impostato direttamente dai metodi di `PrinterMonitor`. | rosse fisse |
+| `waitForWelding` | Attesa del completamento dei blocchi incompleti rilevati sulla griglia. | lampeggianti gialle |
+
+## Controllo del movimento
+
+`control()` deve essere chiamato periodicamente dal ciclo `Main`.
+
+### Modalità `axis`
+
+Quando lo stato è `start`, il metodo trasforma `currentStep` in coordinate
+X/Y/Z:
+
+```text
+step = x + y * maxX + z * maxX * maxY
+x = step % maxX
+y = (step / maxX) % maxY
+z = step / (maxX * maxY)
+```
+
+Dove `maxX` e `maxY` sono i valori `MaxLimit` dei rispettivi pistoni e i valori
+vengono convertiti in metri moltiplicandoli per `step`. Quando X, Y e Z risultano
+al target e `currentStep > 0`, il contatore viene decrementato.
+
+Quando lo stato è `goHome`, il metodo porta Z, Y e X a zero. Dopo il
+completamento dei tre movimenti lo stato passa a `stop`.
+
+Mentre lo stato è `waitForWelding`, ferma Y, X e Z; in modalità `axis` Y viene
+fermato esplicitamente e X/Z vengono arrestati con la gestione comune.
+
+### Modalità `rotor`
+
+Quando lo stato è `start`, `control()` richiede al pistone Z di raggiungere
+`currentStep * step`. Quando Z raggiunge il target, `currentStep` viene
+incrementato.
+
+Durante `goHome`, Y deve raggiungere `MaxLimit` e solo successivamente Z viene
+portato a zero. 
+
+L'asse Y è indicato come automatico tramite sensore nella configurazione
+generale della stampante. Il codice di `PrinterMonitor` non legge direttamente
+il sensore: esso deve essere integrato altrove o nel comportamento dei relativi
+blocchi.
+
+## Rilevamento della costruzione
+
+`beginPrinter()` analizza i blocchi terminali della griglia del proiettore.
+Confronta la posizione fisica di ciascun blocco con il proiettore e costruisce
+tre raccolte:
+
+- `KnownBlocks`: posizioni già rilevate;
+- `IncompleteBlocks`: posizioni con componenti mancanti o integrità incompleta;
+- una base iniziale per decidere se entrare in `waitForWelding`.
+
+Se esiste già almeno un blocco incompleto, lo stato iniziale è
+`waitForWelding`. In caso contrario è `start`.
+
+`updateConstructionState(program)` viene chiamato nel ciclo principale per
+stati `start` o `waitForWelding`. Il metodo:
+
+1. ricostruisce le posizioni presenti sulla griglia;
+2. individua nuovi blocchi incompleti;
+3. passa immediatamente a `waitForWelding` quando uno appare;
+4. non ricontrolla subito la prima attesa, se richiesto da
+   `SkipWaitElapsedOnce`;
+5. accumula `WaitElapsed`;
+6. attende almeno cinque secondi prima di verificare i blocchi incompleti;
+7. usa `GetMissingComponents()` e `IsFullIntegrity` per stabilire se sono
+   completati;
+8. rimuove i blocchi completati e torna a `start` quando l'elenco è vuoto.
+
+Se un blocco ancora incompleto resta nella lista, `WaitElapsed` viene azzerato
+e la verifica viene ripetuta dopo un nuovo periodo di attesa.
+
+### Limiti del rilevamento
+
+Il programma non può enumerare direttamente tutti gli `IMySlimBlock` della
+griglia dal Programmable Block. Perciò usa i blocchi terminali accessibili
+attraverso `GridTerminalSystem`.
+
+Questa scansione può non rilevare blocchi non terminali, come alcuni blocchi
+armor. Inoltre la rilevazione in `beginPrinter()` e
+`updateConstructionState()` verifica solo le posizioni presenti nella griglia
+del proiettore. Blocchi che non diventano mai terminali potrebbero non essere
+monitorati correttamente.
+
+possibile soluzione: monitorare le risorse presenti nel cargo e mettere in pausa se una di queste va a zero oppure sotto una certa soglia.
+
+## Conteggio del blueprint
+
+`updateRemainingBlockSnapshot()` crea uno snapshot di
+`Projector.RemainingBlocksPerType`.
+
+Restituisce `true` quando un tipo di blocco presente nello snapshot precedente
+ha un conteggio inferiore nello snapshot corrente. Il ciclo principale usa
+questo risultato per aggiungere un indicatore di avanzamento allo stato
+visualizzato.
+
+Le informazioni vengono conservate in:
+
+- `RemainingBlockCounts`: ultimi conteggi per tipo;
+- `HasRemainingSnapshot`: indica se è disponibile uno snapshot precedente.
+
+Questa verifica segnala che il blueprint è avanzato, ma non identifica né
+la posizione né il tipo del singolo blocco appena completato.
+
+## Luci e saldatura
+
+`light(bool state)` abilita o disabilita tutte le luci raccolte in `lights`.
+
+`welder(bool state)` abilita o disabilita tutte le saldatrici raccolte in
+`welders`.
+
+All'avvio entrambe le funzioni sono invocate con `true`. Lo stop delle
+saldatrici avviene con `stop()`; in pausa le saldatrici non vengono
+disabilitate dal metodo attuale.
+
+## Proprietà
+
+| Proprietà | Tipo | Descrizione |
+| --- | --- | --- |
+| `Name` | `string` | Nome univoco della stampante. |
+| `Projector` | `IMyProjector` | Proiettore associato alla stampante. |
+| `State` | `state` | Stato operativo corrente. |
+| `Velocity` | `float` | Velocità usata dalle operazioni di movimento. Predefinita a `0.5`. |
+| `KnownBlocks` | `HashSet<Vector3I>` | Posizioni dei blocchi rilevati nell'ultimo controllo. |
+| `IncompleteBlocks` | `HashSet<Vector3I>` | Posizioni monitorate come incomplete. |
+| `RemainingBlockCounts` | `Dictionary<string, int>` | Ultimo snapshot dei conteggi residui del blueprint. |
+| `WaitElapsed` | `TimeSpan` | Tempo accumulato nello stato `waitForWelding`. |
+| `HasRemainingSnapshot` | `bool` | Indica se esiste già uno snapshot dei conteggi residui. |
+| `SkipWaitElapsedOnce` | `bool` | Salta il primo accumulo di attesa dopo il passaggio a `waitForWelding`. |
+| `currentStep` | `int` | Passo corrente nella sequenza di costruzione. |
+| `welders` | `List<IMyShipWelder>` | Saldatrici controllate dalla stampante. |
+| `lights` | `List<IMyLightingBlock>` | Luci controllate dalla stampante. |
+| `sensors` | `List<IMySensorBlock>` | Sensori associati alla stampante. |
+| `pistonX`, `pistonY`, `pistonZ` | `Piston` | Attuatori degli assi X, Y e Z. |
+| `rotorX` | `Rotor` | Attuatore dell'asse X in modalità `rotor`. |
+| `type` | `typePrinter` | Modalità `axis` o `rotor`. |
+
+## Persistenza dello stato
+
+Il programma esterno salva per ogni stampante una sezione:
+
+```ini
+[Printer:<nome>]
+StateOfPrinter=<stato>
+Step=<currentStep>
+```
+
+Lo stato `start` viene salvato come `pause`, evitando il riavvio automatico
+della stampante dopo il reload dello script. `stop`, `pause`, `goHome`,
+`waitForWelding` e gli altri stati vengono ripristinati secondo il valore
+salvato se viene riconosciuto dall'enum.
+
+## Avvertenze operative
+
+- I comandi devono usare il nome esatto configurato nel proiettore; il
+  confronto dei nomi è case-insensitive.
+- Le modalità `axis` e `rotor` richiedono i gruppi e i nomi di blocchi
+  descritti sopra.
+- Modalità `axis` presume che `pistonX` e `pistonY` siano disponibili per
+  calcolare il passo. Modalità `rotor` presume che `pistonZ` sia disponibile
+  nel controllo operativo.
+
+- `beginPrinter()` deve essere rieseguito dopo modifiche significative dello
+  stato costruito se si vuole rigenerare la base iniziale `KnownBlocks`.

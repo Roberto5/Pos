@@ -28,6 +28,7 @@ namespace IngameScript
         public enum state
         {
             stop,
+            goHome,
             start,
             pause,
             error,
@@ -127,6 +128,7 @@ namespace IngameScript
             requestedItems.Clear();
             unsupportedBlocks.Clear();
             hasUnsupportedBlocks = false;
+            bool onePrinterIsActive = false;
             // controllo lo stato di tutte le stampanti attive
             for (int printerIndex = 0; printerIndex < activePrinters.Count; printerIndex++)
             {
@@ -137,12 +139,21 @@ namespace IngameScript
                 if (printer.State == state.start || printer.State == state.waitForWelding)
                 {
                     printer.updateConstructionState(this);
-                }
 
+                }
+                printer.control();
+                bool thisPrinterIsActive=(printer.State == state.goHome) ||
+                   (printer.State == state.pause) ||
+                   (printer.State==state.start)||
+                   (printer.State==state.waitForWelding);
+                printer.light(thisPrinterIsActive);
+                onePrinterIsActive=onePrinterIsActive || thisPrinterIsActive;
+                   
                 L.Print(printer.Name + ": " + printer.State
                     + (blueprintAdvanced ? " (blueprint avanzato)" : ""), "printer");
             }
-
+            if (!onePrinterIsActive) Runtime.UpdateFrequency = UpdateFrequency.None;
+            
             hasUnsupportedBlocks = unsupportedBlocks.Count > 0;
             for (int errorIndex = 0; errorIndex < configurationErrors.Count; errorIndex++)
             {
@@ -240,7 +251,7 @@ namespace IngameScript
                     printer.pause();
                     break;
                 case "stop":
-                Runtime.UpdateFrequency = UpdateFrequency.None;
+                Runtime.UpdateFrequency = UpdateFrequency.Update100;
                     printer.stop();
                     break;
             }

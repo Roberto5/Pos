@@ -36,10 +36,12 @@ Il controllo del movimento di pistoni e saldatrici non è incluso.
 
 è una stampante contenente pistoni in uno o 3 assi, x y z.
 il current step è calcolato :
-x+y*maxy+z*maxz
+step = x + y * maxx + z * maxx * maxy
+int x = step % maxx;
+int y = (step / maxx) % maxy;
+int z = step / (maxx * maxy);
 
 ### rotor
 
 è una stampante che ha un rotore come asse x e un pistone come asse y che fanno coordinate polari, ed un pistone come asse z
-
-come si calcola lo step? boh
+l'asse y è automatizzato con un sensore mentre l'asse z definisce lo step.
