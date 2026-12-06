@@ -2,7 +2,7 @@
 // -----------
 // 
 // 
-// Only blocks whose name contains [debug] are considered. A single-surface display
+// Only blocks whose name contains [Pos] are considered. A single-surface display
 // can route a category with this CustomData:
 // 
 // [Log]
@@ -33,7 +33,7 @@
         waitForWelding,
     }
     public Program(){A=Echo;B=GridTerminalSystem;C.D=true;C.E=true;F.G=20;List<IMyTerminalBlock>H=new List<
-IMyTerminalBlock>();B.GetBlocksOfType(H,I=>I.CustomName.IndexOf("[debug]",StringComparison.OrdinalIgnoreCase)>=0);J=new C(H);if(!string.
+IMyTerminalBlock>();B.GetBlocksOfType(H,I=>I.CustomName.IndexOf("[Pos]",StringComparison.OrdinalIgnoreCase)>=0);J=new C(H);if(!string.
 IsNullOrEmpty(Storage)){MyIniParseResult K;if(!M.TryParse(Storage,out K)){J.N("Unable to parse Storage: "+K.ToString());Storage="";
 return;}}O=M.Get("Printer","StateOfPrinter").ToString();}static System.Action<String>A;static IMyGridTerminalSystem B;List<P>Q
 =new List<P>(),R=new List<P>();List<string>S=new List<string>();bool T;static C J;class d{public string U;public

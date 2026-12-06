@@ -156,25 +156,25 @@ namespace IngameScript
             hasUnsupportedBlocks = unsupportedBlocks.Count > 0;
             for (int errorIndex = 0; errorIndex < configurationErrors.Count; errorIndex++)
             {
-                L.Print("Errore configurazione: " + configurationErrors[errorIndex]);
+                L.Error("Errore configurazione: " + configurationErrors[errorIndex]);
             }
 
-            L.Print("Cargo Items:");
+            L.Print("Cargo Items:","printer");
             for (int i = 0; i < cargoItems.Count; i++)
             {
-                L.Print(cargoItems[i].ToString());
+                L.Print(cargoItems[i].ToString(),"printer");
             }
-            L.Print("Requested Items:");
+            L.Print("Requested Items:","printer");
             for (int i = 0; i < requestedItems.Count; i++)
             {
                 L.Print(requestedItems[i].ToString());
             }
             if (hasUnsupportedBlocks)
             {
-                L.Print("Unsupported blocks:");
+                L.Print("Unsupported blocks:","printer");
                 for (int i = 0; i < unsupportedBlocks.Count; i++)
                 {
-                    L.Print(unsupportedBlocks[i]);
+                    L.Print(unsupportedBlocks[i],"printer");
                 }
             }
             L.Print();
