@@ -37,11 +37,11 @@ namespace IngameScript
             accumulateBlueprint(projector);
             hasUnsupportedBlocks = unsupportedBlocks.Count > 0;
         }
-        void accumulateBlueprint(IMyProjector projector)
+        SortedDictionary<string, MyFixedPoint> accumulateBlueprint(IMyProjector projector)
         {
             if (!projector.IsProjecting)
             {
-                return;
+                return new SortedDictionary<string, MyFixedPoint>();
             }
 
             SortedDictionary<string, MyFixedPoint> requiredComponents = new SortedDictionary<string, MyFixedPoint>();
@@ -100,6 +100,7 @@ namespace IngameScript
             }
 
             hasUnsupportedBlocks = unsupportedBlocks.Count > 0;
+            return requiredComponents;
         }
         /**
          * Discovers all printers on the grid and returns a list of active printer monitors.

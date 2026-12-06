@@ -37,6 +37,7 @@ namespace IngameScript
             public float Velocity = 0.5f;
             public HashSet<Vector3I> KnownBlocks = new HashSet<Vector3I>();
             public HashSet<Vector3I> IncompleteBlocks = new HashSet<Vector3I>();
+            private HashSet<MyItemType> LowStockComponents = new HashSet<MyItemType>();
             public Dictionary<string, int> RemainingBlockCounts = new Dictionary<string, int>();
             public TimeSpan WaitElapsed;
             public bool HasRemainingSnapshot;
@@ -125,6 +126,7 @@ namespace IngameScript
                 this.sensors.ForEach(sensor => sensor.Enabled = false);
                 this.KnownBlocks.Clear();
                 this.IncompleteBlocks.Clear();
+                this.LowStockComponents.Clear();
                 this.WaitElapsed = TimeSpan.Zero;
                 this.SkipWaitElapsedOnce = false;
                 //go home
@@ -386,13 +388,60 @@ namespace IngameScript
                     IncompleteBlocks.Remove(completedBlocks[blockIndex]);
                 }
 
-                if (allComplete && IncompleteBlocks.Count == 0)
+                if (allComplete && IncompleteBlocks.Count == 0 && LowStockComponents.Count == 0)
                 {
                     State = state.start;
                     WaitElapsed = TimeSpan.Zero;
                 }
                 else if (wasWaiting)
                 {
+                    WaitElapsed = TimeSpan.Zero;
+                }
+            }
+
+            public void updateStockAvailability(
+                SortedDictionary<string, MyFixedPoint> requiredComponents,
+                Dictionary<MyItemType, MyFixedPoint> cargoComponentAmounts,
+                MyFixedPoint threshold)
+            {
+                HashSet<MyItemType> requiredTypes = new HashSet<MyItemType>();
+                foreach (KeyValuePair<string, MyFixedPoint> requiredComponent in requiredComponents)
+                {
+                    MyItemType componentType = MyItemType.MakeComponent(requiredComponent.Key);
+                    requiredTypes.Add(componentType);
+
+                    MyFixedPoint cargoAmount;
+                    if (!cargoComponentAmounts.TryGetValue(componentType, out cargoAmount))
+                    {
+                        cargoAmount = 0;
+                    }
+
+                    if (cargoAmount < threshold)
+                    {
+                        LowStockComponents.Add(componentType);
+                    }
+                    else if (cargoAmount > threshold)
+                    {
+                        LowStockComponents.Remove(componentType);
+                    }
+                }
+
+                List<MyItemType> noLongerRequired = new List<MyItemType>();
+                foreach (MyItemType componentType in LowStockComponents)
+                {
+                    if (!requiredTypes.Contains(componentType))
+                    {
+                        noLongerRequired.Add(componentType);
+                    }
+                }
+                for (int componentIndex = 0; componentIndex < noLongerRequired.Count; componentIndex++)
+                {
+                    LowStockComponents.Remove(noLongerRequired[componentIndex]);
+                }
+
+                if (LowStockComponents.Count > 0 && State == state.start)
+                {
+                    State = state.waitForWelding;
                     WaitElapsed = TimeSpan.Zero;
                 }
             }

@@ -177,7 +177,8 @@ stati `start` o `waitForWelding`. Il metodo:
 6. attende almeno cinque secondi prima di verificare i blocchi incompleti;
 7. usa `GetMissingComponents()` e `IsFullIntegrity` per stabilire se sono
    completati;
-8. rimuove i blocchi completati e torna a `start` quando l'elenco è vuoto.
+8. rimuove i blocchi completati e torna a `start` quando l'elenco è vuoto e
+   non ci sono componenti necessari sotto soglia.
 
 Se un blocco ancora incompleto resta nella lista, `WaitElapsed` viene azzerato
 e la verifica viene ripetuta dopo un nuovo periodo di attesa.
@@ -194,7 +195,27 @@ armor. Inoltre la rilevazione in `beginPrinter()` e
 del proiettore. Blocchi che non diventano mai terminali potrebbero non essere
 monitorati correttamente.
 
-possibile soluzione: monitorare le risorse presenti nel cargo e mettere in pausa se una di queste va a zero oppure sotto una certa soglia.
+### Attesa per scorte basse
+
+Per coprire i blocchi non terminali, il programma confronta i componenti
+richiesti dai blocchi residui di ciascun proiettore con le quantità presenti
+negli inventari accessibili tramite `GridTerminalSystem`. Il calcolo dei
+componenti richiesti usa le ricette note in `BlueprintRecipes`; i blocchi con
+ricetta non disponibile non contribuiscono a questo controllo.
+
+La quantità viene aggregata per tipo di componente tra gli inventari. Se un
+componente richiesto scende sotto
+`Program.PrinterComponentStockThreshold` (predefinito `10`), la stampante entra
+in `waitForWelding`: il movimento si ferma, ma le saldatrici restano abilitate.
+La quantità viene aggiornata insieme alla scansione cargo, ogni cinque secondi.
+
+Ogni tipo di componente che scende sotto soglia viene ricordato come carenza;
+la stampante riprende quando tutti i tipi entrati in carenza superano la
+soglia. Se una quantità è esattamente uguale alla soglia, mantiene la
+condizione precedente: un componente già in carenza continua a bloccare la
+stampante, mentre un componente che non era sceso sotto soglia non attiva
+l'attesa. La ripresa richiede inoltre che sia risolta l'eventuale attesa per
+blocchi incompleti rilevati fisicamente.
 
 ## Conteggio del blueprint
 

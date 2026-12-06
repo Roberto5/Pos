@@ -23,6 +23,7 @@ namespace IngameScript
 {
     public partial class Program : MyGridProgram
     {
+        public const int PrinterComponentStockThreshold = 10;
 
         #region mdk preserve
         public enum state
@@ -129,12 +130,24 @@ namespace IngameScript
             unsupportedBlocks.Clear();
             hasUnsupportedBlocks = false;
             bool onePrinterIsActive = false;
+            Dictionary<MyItemType, MyFixedPoint> cargoComponentAmounts =
+                new Dictionary<MyItemType, MyFixedPoint>();
+            for (int itemIndex = 0; itemIndex < cargoItems.Count; itemIndex++)
+            {
+                cargoComponentAmounts[cargoItems[itemIndex].Type] = cargoItems[itemIndex].Amount;
+            }
+
             // controllo lo stato di tutte le stampanti attive
             for (int printerIndex = 0; printerIndex < activePrinters.Count; printerIndex++)
             {
                 PrinterMonitor printer = activePrinters[printerIndex];
                 bool blueprintAdvanced = printer.updateRemainingBlockSnapshot();
-                accumulateBlueprint(printer.Projector);
+                SortedDictionary<string, MyFixedPoint> requiredComponents =
+                    accumulateBlueprint(printer.Projector);
+                printer.updateStockAvailability(
+                    requiredComponents,
+                    cargoComponentAmounts,
+                    (MyFixedPoint)PrinterComponentStockThreshold);
 
                 if (printer.State == state.start || printer.State == state.waitForWelding)
                 {
