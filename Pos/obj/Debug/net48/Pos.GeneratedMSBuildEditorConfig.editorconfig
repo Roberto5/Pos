@@ -26,3 +26,6 @@ build_metadata.Compile.MdkProjectFile = true
 
 [/home/Roberto/workspace/shared file/piston.cs]
 build_metadata.Compile.MdkProjectFile = true
+
+[/home/Roberto/workspace/shared file/rotor.cs]
+build_metadata.Compile.MdkProjectFile = true

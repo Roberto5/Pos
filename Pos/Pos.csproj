@@ -37,7 +37,9 @@
 
     <Compile Include="/home/Roberto/workspace/shared file/function.cs"
              Link="Shared/function.cs" />
-             <Compile Include="/home/Roberto/workspace/shared file/piston.cs"
+    <Compile Include="/home/Roberto/workspace/shared file/piston.cs"
               Link="Shared/piston.cs" />
+    <Compile Include="/home/Roberto/workspace/shared file/rotor.cs"
+              Link="Shared/rotor.cs" />
   </ItemGroup>
 </Project>
