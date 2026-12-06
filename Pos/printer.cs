@@ -23,7 +23,7 @@ namespace IngameScript
 {
     public partial class Program : MyGridProgram
     {
-
+        
         public class PrinterMonitor
         {
             public string Name;
@@ -43,6 +43,7 @@ namespace IngameScript
             public Piston pistonY;
             public Piston pistonZ;
             public Rotor rotorX;
+            public typePrinter type=typePrinter.axis;
             /**
             *
             */
@@ -53,8 +54,36 @@ namespace IngameScript
                 this.Projector=projector;
                 MyIni ini=getINI(projector);
                 this.step=ini.Get("Printer", "step").ToSingle();
+                this.type=ini.Get("Printer","type").ToString()=="rotor"? typePrinter.rotor : typePrinter.axis;
                 if (this.step<=0) this.step=2.5f;
             }
+            /**
+            * avvia la stampante
+            */
+            public void start()
+            {
+                this.findPinterObj();
+                this.beginPrinter();
+                this.State=state.start;
+                //do something
+
+            }
+            public void stop()
+            {
+                this.State=state.stop;
+                this.currentStep = 0;
+                this.KnownBlocks.Clear();
+                this.IncompleteBlocks.Clear();
+                this.WaitElapsed = TimeSpan.Zero;
+                this.SkipWaitElapsedOnce = false;
+                //go home
+            }
+            public void pause()
+            {
+                this.State=state.pause;
+                //stop piston or motor
+            }
+            
             /**
             * Finds and initializes printer objects (welders and lights) based on the specified printer name.
             * ogni stampante ha un gruppo di blocchi con lo stesso nome contentente saldatrici e luci
@@ -64,6 +93,7 @@ namespace IngameScript
             public void findPinterObj()
             {
                 List<IMyTerminalBlock> printerBlock = Program.getBlocks(Name);
+                if (printerBlock==null) return;
                 foreach (IMyTerminalBlock block in printerBlock)
                 {
                     if (block is IMyShipWelder)

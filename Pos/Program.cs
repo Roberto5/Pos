@@ -33,6 +33,11 @@ namespace IngameScript
             error,
             waitForWelding,
         }
+        public enum typePrinter
+        {
+            axis,
+            rotor
+        }
         #endregion
         public Program()
         {
@@ -60,7 +65,7 @@ namespace IngameScript
                 }
             }
             legacyStateString = ini.Get("Printer", "StateOfPrinter").ToString();
-            
+
         }
         static System.Action<String> mEcho;  // A pointer to the Echo method
         static IMyGridTerminalSystem MyGTS;  // A pointer to the grid terminal system
@@ -116,7 +121,7 @@ namespace IngameScript
             List<string> configurationErrors = new List<string>();
             List<PrinterMonitor> activePrinters = discoverPrinters(configurationErrors);
             //@todo cercare il gruppo nome printer e gestire le stampanti attive
-            
+
             processPrinterCommand(argument, activePrinters);
 
             requestedItems.Clear();
@@ -135,7 +140,7 @@ namespace IngameScript
                 }
 
                 L.Print(printer.Name + ": " + printer.State
-                    + (blueprintAdvanced ? " (blueprint avanzato)" : ""));
+                    + (blueprintAdvanced ? " (blueprint avanzato)" : ""), "printer");
             }
 
             hasUnsupportedBlocks = unsupportedBlocks.Count > 0;
@@ -144,22 +149,22 @@ namespace IngameScript
                 L.Error("Errore configurazione: " + configurationErrors[errorIndex]);
             }
 
-            L.Print("Cargo Items:","printer");
+            L.Print("Cargo Items:", "printer");
             for (int i = 0; i < cargoItems.Count; i++)
             {
-                L.Print(cargoItems[i].ToString(),"printer");
+                L.Print(cargoItems[i].ToString(), "printer");
             }
-            L.Print("Requested Items:","printer");
+            L.Print("Requested Items:", "printer");
             for (int i = 0; i < requestedItems.Count; i++)
             {
-                L.Print(requestedItems[i].ToString());
+                L.Print(requestedItems[i].ToString(), "printer");
             }
             if (hasUnsupportedBlocks)
             {
-                L.Print("Unsupported blocks:","printer");
+                L.Print("Unsupported blocks:", "printer");
                 for (int i = 0; i < unsupportedBlocks.Count; i++)
                 {
-                    L.Print(unsupportedBlocks[i],"printer");
+                    L.Print(unsupportedBlocks[i], "printer");
                 }
             }
             L.Print();
@@ -196,7 +201,7 @@ namespace IngameScript
             int separatorIndex = argument.IndexOf(' ');
             if (separatorIndex < 0)
             {
-                L.Print("Usa: start <nome>, pause <nome> oppure stop <nome>.");
+                L.Error("Usa: start <nome>, pause <nome> oppure stop <nome>.");
                 return;
             }
 
@@ -204,7 +209,7 @@ namespace IngameScript
             string printerName = argument.Substring(separatorIndex + 1).Trim();
             if (command != "start" && command != "pause" && command != "stop")
             {
-                L.Print("Comando non riconosciuto: " + command);
+                L.Error("Comando non riconosciuto: " + command);
                 return;
             }
 
@@ -220,38 +225,25 @@ namespace IngameScript
 
             if (printer == null)
             {
-                L.Print("Stampante non trovata o configurazione ambigua: " + printerName);
+                L.Error("Stampante non trovata o configurazione ambigua: " + printerName);
                 return;
             }
-
-            if (command == "start")
+            // cambiare con switch
+            switch (command)
             {
-                Runtime.UpdateFrequency = UpdateFrequency.Update10;
-                printer.findPinterObj();
-                printer.beginPrinter();
+                case "start":
+                    Runtime.UpdateFrequency = UpdateFrequency.Update10;
+                    printer.start();
+                    break;
+                case "pause":
+                Runtime.UpdateFrequency = UpdateFrequency.Update100;
+                    printer.pause();
+                    break;
+                case "stop":
+                Runtime.UpdateFrequency = UpdateFrequency.None;
+                    printer.stop();
+                    break;
             }
-            else
-            {
-                printer.State = command == "pause" ? state.pause : state.stop;
-                if (printer.State == state.stop)
-                {
-                    Runtime.UpdateFrequency = UpdateFrequency.None;
-                    printer.currentStep = 0;
-                }
-                if (printer.State == state.pause)
-                {
-                    //salvo step in storage
-                    
-                    Storage = ini.ToString();
-                    Runtime.UpdateFrequency = UpdateFrequency.Update100;
-                }
-                printer.KnownBlocks.Clear();
-                printer.IncompleteBlocks.Clear();
-                printer.WaitElapsed = TimeSpan.Zero;
-                printer.SkipWaitElapsedOnce = false;
-            }
-
-            Save();
         }
 
         string getPrinterStateSection(string printerName)

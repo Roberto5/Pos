@@ -9,7 +9,7 @@ Ogni proiettore da gestire deve avere nei Custom Data:
 name=Stampante1
 --optional
 step=2.5 or 0.5 
-type=3axis or rotor
+type=axis or rotor
 ```
 
 Il nome deve essere univoco, non contenere parentesi quadre, `=` o ritorni a capo, e ogni stampante deve usare una griglia distinta. I proiettori senza `name`, con nomi duplicati o sulla stessa griglia vengono ignorati e segnalati sul Programmable Block.
@@ -29,3 +29,17 @@ Il programma confronta gli snapshot di `RemainingBlocksPerType` per segnalare l'
 Il Programmable Block non espone un'enumerazione generale di tutti gli `IMySlimBlock` della griglia. La scansione fisica usa perciò i blocchi terminali accessibili al terminal system e può non rilevare blocchi non terminali, per esempio blocchi armor. Il confronto del proiettore segnala i conteggi completati, ma non fornisce la posizione del blocco in costruzione.
 
 Il controllo del movimento di pistoni e saldatrici non è incluso.
+
+## tipi di stampante
+
+### axis
+
+è una stampante contenente pistoni in uno o 3 assi, x y z.
+il current step è calcolato :
+x+y*maxy+z*maxz
+
+### rotor
+
+è una stampante che ha un rotore come asse x e un pistone come asse y che fanno coordinate polari, ed un pistone come asse z
+
+come si calcola lo step? boh
