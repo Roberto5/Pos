@@ -41,9 +41,12 @@ namespace IngameScript
             Log.Echo = true;
             Log.blink = true;
             LogItem.dim = 20;
+            //Piston.debug = true;
+            //Rotor.debugMode = true;
+            // get lcds
             List<IMyTerminalBlock> debugBlocks = new List<IMyTerminalBlock>();
             MyGTS.GetBlocksOfType(debugBlocks, block =>
-                block.CustomName.IndexOf("[debug]", StringComparison.OrdinalIgnoreCase) >= 0);
+                block.CustomName.IndexOf("[Pos]", StringComparison.OrdinalIgnoreCase) >= 0);
             L = new Log(debugBlocks);
             //carico salvataggio
             if (!string.IsNullOrEmpty(Storage))
@@ -57,8 +60,7 @@ namespace IngameScript
                 }
             }
             legacyStateString = ini.Get("Printer", "StateOfPrinter").ToString();
-            //solo quando lo stato è su start o pause si attiva l'update automatico, altrimenti lo script non fa nulla
-            //Runtime.UpdateFrequency = UpdateFrequency.Update100;
+            
         }
         static System.Action<String> mEcho;  // A pointer to the Echo method
         static IMyGridTerminalSystem MyGTS;  // A pointer to the grid terminal system
@@ -67,7 +69,6 @@ namespace IngameScript
         public List<string> unsupportedBlocks = new List<string>();
         public bool hasUnsupportedBlocks;
         static Log L;
-
         class PrinterMonitor
         {
             public string Name;
