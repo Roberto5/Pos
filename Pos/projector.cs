@@ -142,11 +142,12 @@ namespace IngameScript
                     continue;
                 }
 
-                string axisBoundsError;
-                if (!validateAxisStepBounds(projectorIni, out axisBoundsError))
+                string printerSettingsError;
+                if (!validatePrinterSettings(projectorIni, out printerSettingsError))
                 {
                     configurationErrors.Add(
-                        projector.CustomName + " ha limiti axis non validi: " + axisBoundsError);
+                        projector.CustomName + " ha parametri [Printer] non validi: "
+                            + printerSettingsError);
                     continue;
                 }
 
@@ -205,43 +206,76 @@ namespace IngameScript
             return activePrinters;
         }
 
-        static bool validateAxisStepBounds(MyIni ini, out string error)
+        static bool validatePrinterSettings(MyIni ini, out string error)
         {
             error = null;
-            if (ini.Get("Printer", "type").ToString() == "rotor")
+            if (ini.ContainsKey("Printer", "componentStockThreshold"))
             {
-                return true;
+                int threshold;
+                if (!int.TryParse(
+                        ini.Get("Printer", "componentStockThreshold").ToString(),
+                        out threshold)
+                    || threshold < 0)
+                {
+                    error = "componentStockThreshold deve essere un intero non negativo.";
+                    return false;
+                }
             }
 
-            string[] minKeys = new string[] { "minXStep", "minYStep" };
-            string[] maxKeys = new string[] { "maxXStep", "maxYStep" };
-            for (int axisIndex = 0; axisIndex < minKeys.Length; axisIndex++)
+            string[] positiveFloatKeys = new string[]
             {
-                int minStep = 0;
-                int maxStep = 0;
-                bool hasMinStep = ini.ContainsKey("Printer", minKeys[axisIndex]);
-                bool hasMaxStep = ini.ContainsKey("Printer", maxKeys[axisIndex]);
-
-                if (hasMinStep
-                    && (!int.TryParse(ini.Get("Printer", minKeys[axisIndex]).ToString(), out minStep)
-                        || minStep < 0))
+                "rotorVelocityRPM",
+                "pistonWorkingVelocity",
+                "pistonHomingVelocity"
+            };
+            for (int keyIndex = 0; keyIndex < positiveFloatKeys.Length; keyIndex++)
+            {
+                string key = positiveFloatKeys[keyIndex];
+                if (!ini.ContainsKey("Printer", key))
                 {
-                    error = minKeys[axisIndex] + " deve essere un intero non negativo.";
-                    return false;
+                    continue;
                 }
 
-                if (hasMaxStep
-                    && (!int.TryParse(ini.Get("Printer", maxKeys[axisIndex]).ToString(), out maxStep)
-                        || maxStep < 0))
+                float value = ini.Get("Printer", key).ToSingle(float.NaN);
+                if (float.IsNaN(value) || float.IsInfinity(value) || value <= 0)
                 {
-                    error = maxKeys[axisIndex] + " deve essere un intero non negativo.";
+                    error = key + " deve essere un numero finito maggiore di zero.";
                     return false;
                 }
+            }
 
-                if (hasMinStep && hasMaxStep && minStep > maxStep)
+            if (ini.Get("Printer", "type").ToString() != "rotor")
+            {
+                string[] minKeys = new string[] { "minXStep", "minYStep" };
+                string[] maxKeys = new string[] { "maxXStep", "maxYStep" };
+                for (int axisIndex = 0; axisIndex < minKeys.Length; axisIndex++)
                 {
-                    error = minKeys[axisIndex] + " non può superare " + maxKeys[axisIndex] + ".";
-                    return false;
+                    int minStep = 0;
+                    int maxStep = 0;
+                    bool hasMinStep = ini.ContainsKey("Printer", minKeys[axisIndex]);
+                    bool hasMaxStep = ini.ContainsKey("Printer", maxKeys[axisIndex]);
+
+                    if (hasMinStep
+                        && (!int.TryParse(ini.Get("Printer", minKeys[axisIndex]).ToString(), out minStep)
+                            || minStep < 0))
+                    {
+                        error = minKeys[axisIndex] + " deve essere un intero non negativo.";
+                        return false;
+                    }
+
+                    if (hasMaxStep
+                        && (!int.TryParse(ini.Get("Printer", maxKeys[axisIndex]).ToString(), out maxStep)
+                            || maxStep < 0))
+                    {
+                        error = maxKeys[axisIndex] + " deve essere un intero non negativo.";
+                        return false;
+                    }
+
+                    if (hasMinStep && hasMaxStep && minStep > maxStep)
+                    {
+                        error = minKeys[axisIndex] + " non può superare " + maxKeys[axisIndex] + ".";
+                        return false;
+                    }
                 }
             }
 

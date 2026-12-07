@@ -21,6 +21,12 @@ minXStep=2
 maxXStep=12
 minYStep=1
 maxYStep=8
+componentStockThreshold=10
+; solo per type=rotor
+rotorVelocityRPM=3
+; opzionali, condivisi da tutti i pistoni
+pistonWorkingVelocity=0.5
+pistonHomingVelocity=1
 ```
 
 | Chiave | Tipo | Predefinito | Descrizione |
@@ -30,9 +36,21 @@ maxYStep=8
 | `type` | Testo | `axis` | Modalità `axis` oppure `rotor`. |
 | `minXStep`, `maxXStep` | Intero non negativo | `0`, corsa completa | Primo e ultimo passo X inclusi nella scansione axis. |
 | `minYStep`, `maxYStep` | Intero non negativo | `0`, corsa completa | Primo e ultimo passo Y inclusi nella scansione axis. |
+| `componentStockThreshold` | Intero non negativo | `10` | Quantità minima di ciascun componente; `0` disabilita l'attesa per scorte basse. |
+| `rotorVelocityRPM` | Float positivo | `3` RPM | Velocità di rotazione, usata in modalità `rotor`. |
+| `pistonWorkingVelocity` | Float positivo | `0.5` m/s | Velocità di lavoro condivisa dai pistoni X/Y/Z. |
+| `pistonHomingVelocity` | Float positivo | `1` m/s | Velocità condivisa dai pistoni durante `goHome`. |
 
 Se `step` è mancante o minore o uguale a zero, il costruttore usa `2.5`.
 Qualsiasi valore diverso da `rotor` viene interpretato come modalità `axis`.
+
+I parametri di velocità possono essere omessi: in tal caso i pistoni usano
+`0.5` m/s in lavoro e `1` m/s durante l'homing, in entrambe le modalità.
+I valori presenti devono essere numeri finiti maggiori di zero; una
+configurazione non valida viene segnalata e rifiutata. La soglia scorte `0`
+svuota le carenze memorizzate e disabilita solo l'attesa per le scorte: non
+disabilita l'attesa per blocchi incompleti. Anche una soglia non intera o
+negativa viene rifiutata.
 
 I limiti XY sono opzionali e si applicano solo a `axis`. Ogni valore indica
 un numero di incrementi `step` a partire dal pistone completamente rientrato
@@ -47,6 +65,10 @@ raggiungibili. Le correzioni `gapx` e `gapy` continuano ad applicarsi ai target.
 Il Programmable Block non può ricavare le dimensioni o le coordinate X/Y dei
 blocchi proiettati: questi limiti vanno misurati e configurati manualmente
 rispetto alla corsa dei pistoni, non sono una lettura automatica del blueprint.
+
+Tutti i parametri `[Printer]` vengono ricaricati quando viene creato il monitor
+e a ogni comando `start`. Se cambia un parametro di movimento, la scansione
+riparte dall'inizio con i nuovi valori.
 
 Il nome deve essere univoco fra i proiettori configurati e ogni stampante deve
 usare una griglia distinta. Questi controlli sono effettuati dal programma

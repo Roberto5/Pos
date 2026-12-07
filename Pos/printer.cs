@@ -34,8 +34,11 @@ namespace IngameScript
             public string Name;
             public IMyProjector Projector;
             public state State;
-            public float Velocity = 0.5f;
-            public float rotation = 3;
+            //public float Velocity = 0.5f;
+            public float rotation = Program.defaultRPM;
+            public int ComponentStockThreshold = Program.PrinterComponentStockThreshold;
+            public float WorkingPistonVelocity=Program.defaultWorkingVelocity;
+            public float HomingPistonVelocity=Program.defaultHomingVelocity;
             private float alfa0 = 0;
             public HashSet<Vector3I> KnownBlocks = new HashSet<Vector3I>();
             public HashSet<Vector3I> IncompleteBlocks = new HashSet<Vector3I>();
@@ -93,6 +96,7 @@ namespace IngameScript
 
                 this.State = state.start;
                 this.findPrinterObj();
+                applyPistonVelocity(this.WorkingPistonVelocity);
                 this.beginPrinter();
 
                 this.welder(true);
@@ -126,13 +130,13 @@ namespace IngameScript
                     this.maxStep[0] = (int)(this.pistonZ?.MaxLimit ?? 0 / step);
                     if (this.pistonZ != null)
                     {
-                        this.pistonZ.v = this.Velocity;
+                        this.pistonZ.setVelocity(this.WorkingPistonVelocity);
                         this.pistonZ.go(z);
                     }
                     else L.Error("pistonZ not found");
                     if (this.pistonY != null)
                     {
-                        this.pistonY.v = this.Velocity;
+                        this.pistonY.setVelocity(this.WorkingPistonVelocity);
                         this.pistonY.retract();
                     }
                     else L.Error("pistonY not found");
@@ -154,15 +158,24 @@ namespace IngameScript
                 }
 
                 string axisBoundsError;
-                if (!Program.validateAxisStepBounds(ini, out axisBoundsError))
+                if (!Program.validatePrinterSettings(ini, out axisBoundsError))
                 {
-                    L.Error(Name + " ha limiti axis non validi: " + axisBoundsError);
+                    L.Error(Name + " ha parametri [Printer] non validi: " + axisBoundsError);
                     return false;
                 }
 
                 typePrinter configuredType = ini.Get("Printer", "type").ToString() == "rotor"
                     ? typePrinter.rotor
                     : typePrinter.axis;
+                int configuredStockThreshold =
+                    ini.Get("Printer", "componentStockThreshold")
+                        .ToInt32(Program.PrinterComponentStockThreshold);
+                float configuredRotorVelocity =
+                    ini.Get("Printer", "rotorVelocityRPM").ToSingle(3f);
+                float? configuredWorkingPistonVelocity =
+                    getOptionalPositiveFloat(ini, "pistonWorkingVelocity");
+                float? configuredHomingPistonVelocity =
+                    getOptionalPositiveFloat(ini, "pistonHomingVelocity");
                 float configuredStep = ini.Get("Printer", "step").ToSingle(2.5f);
                 if (configuredStep <= 0
                     || float.IsNaN(configuredStep)
@@ -194,12 +207,21 @@ namespace IngameScript
                     movementConfigurationChanged |= this.gap[i] != configuredGaps[i];
                 }
 
+                if (this.ComponentStockThreshold != configuredStockThreshold)
+                {
+                    this.LowStockComponents.Clear();
+                }
+
                 if (movementConfigurationChanged)
                 {
                     this.currentStep = new int[] { 0, 0, 0 };
                 }
 
                 this.type = configuredType;
+                this.ComponentStockThreshold = configuredStockThreshold;
+                this.rotation = configuredRotorVelocity;
+                this.WorkingPistonVelocity = configuredWorkingPistonVelocity ?? defaultWorkingVelocity;
+                this.HomingPistonVelocity = configuredHomingPistonVelocity ?? defaultHomingVelocity;
                 this.step = configuredStep;
                 this.gap = configuredGaps;
                 this.minXStep = configuredMinXStep;
@@ -230,6 +252,7 @@ namespace IngameScript
                 this.LowStockComponents.Clear();
                 this.WaitElapsed = TimeSpan.Zero;
                 this.SkipWaitElapsedOnce = false;
+                applyPistonVelocity(this.HomingPistonVelocity);
                 //go home
                 if (this.type == typePrinter.axis)
                 {
@@ -345,6 +368,7 @@ namespace IngameScript
                 }
                 if (this.State == state.goHome)
                 {
+                    applyPistonVelocity(this.HomingPistonVelocity);
                     if (this.type == typePrinter.axis)
                     {
                         Vector2 homePosition = getAxisHomePosition();
@@ -639,6 +663,12 @@ namespace IngameScript
                 Dictionary<MyItemType, MyFixedPoint> cargoComponentAmounts,
                 MyFixedPoint threshold)
             {
+                if (threshold == (MyFixedPoint)0)
+                {
+                    LowStockComponents.Clear();
+                    return;
+                }
+
                 HashSet<MyItemType> requiredTypes = new HashSet<MyItemType>();
                 foreach (KeyValuePair<string, MyFixedPoint> requiredComponent in requiredComponents)
                 {
@@ -908,6 +938,28 @@ namespace IngameScript
                 }
 
                 return ini.Get("Printer", key).ToInt32(0);
+            }
+
+            float? getOptionalPositiveFloat(MyIni ini, string key)
+            {
+                if (!ini.ContainsKey("Printer", key))
+                {
+                    return null;
+                }
+
+                return ini.Get("Printer", key).ToSingle(0f);
+            }
+
+            void applyPistonVelocity(float? velocity)
+            {
+                if (!velocity.HasValue)
+                {
+                    return;
+                }
+
+                if (this.pistonX != null) this.pistonX.setVelocity(velocity.Value);
+                if (this.pistonY != null) this.pistonY.setVelocity(velocity.Value);
+                if (this.pistonZ != null) this.pistonZ.setVelocity(velocity.Value);
             }
 
             int getNearestPositionIndex(List<float> positions, float target)

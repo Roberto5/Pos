@@ -14,6 +14,11 @@ minXStep=2
 maxXStep=12
 minYStep=1
 maxYStep=8
+componentStockThreshold=10
+; opzionali: rotor in RPM, pistoni in m/s
+rotorVelocityRPM=3
+pistonWorkingVelocity=0.5
+pistonHomingVelocity=1
 ```
 
 Il nome deve essere univoco, non contenere parentesi quadre, `=` o ritorni a capo, e ogni stampante deve usare una griglia distinta. I proiettori senza `name`, con nomi duplicati o sulla stessa griglia vengono ignorati e segnalati sul Programmable Block.
@@ -28,6 +33,13 @@ I parametri della sezione `[Printer]` vengono riletti a ogni comando
 `start <nome>`: dopo aver modificato i Custom Data basta riavviare la stampante,
 senza ricompilare lo script. Se cambia un parametro di movimento, la scansione
 riparte dall'inizio con i nuovi valori.
+`componentStockThreshold` è per stampante (default `10` componenti; `0`
+disabilita solo l'attesa per le scorte). `rotorVelocityRPM` è in RPM (default
+`3`); `pistonWorkingVelocity` e `pistonHomingVelocity` sono in m/s e vengono
+applicate a tutti i pistoni della stampante. Se omesse, la velocità è `0.5` m/s
+in lavoro e `1` m/s in homing, sia in modalità `axis` che `rotor`. Valori di
+velocità non finiti o non positivi e soglie negative/non intere vengono
+segnalati come errori di configurazione.
 
 ## Comandi
 
