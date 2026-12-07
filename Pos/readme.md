@@ -47,6 +47,7 @@ int z = step / (maxx * maxy);
 l'asse y è automatizzato con un sensore mentre l'asse z definisce lo step.
 
 # todo
-- collaudo auto stop alla fine della stampa
-- utilizzo sensore nel tipo axis per evitare collisioni della saldatrice, ed utilizzo stato error
+- collaudo sensore anti collisione
 - collaudo printer tipo axis
+- migliore supporto lcd da parte di log
+- progress bar

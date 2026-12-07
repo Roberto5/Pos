@@ -45,6 +45,8 @@ namespace IngameScript
             public bool HasRemainingSnapshot;
             public bool SkipWaitElapsedOnce;
             public int currentStep = 0;
+            private int totalBlueprintBlocks = 0;
+            private int maxStep = 0;
             private float step = 0;
             public List<IMyShipWelder> welders = new List<IMyShipWelder>();
             public List<IMyLightingBlock> lights = new List<IMyLightingBlock>();
@@ -74,15 +76,15 @@ namespace IngameScript
                     ? typePrinter.rotor
                     : typePrinter.axis;
                 if (this.step <= 0) this.step = 2.5f;
-                if (ini!=null)
+                if (ini != null)
                 {
-                    string[] axe=new String[] {"x","y","z"};
-                    for(int i=0;i<axe.Length;i++)
+                    string[] axe = new String[] { "x", "y", "z" };
+                    for (int i = 0; i < axe.Length; i++)
                     {
-                        float gap = ini.Get("Printer", "gap"+axe[i]).ToSingle(-1f);
-                        if (gap>0) this.gap[i]=gap;
+                        float gap = ini.Get("Printer", "gap" + axe[i]).ToSingle(-1f);
+                        if (gap > 0) this.gap[i] = gap;
                     }
-                    
+
                 }
 
 
@@ -108,16 +110,18 @@ namespace IngameScript
                     if (this.currentStep == 0) //first time
                     {
                         this.currentStep += (int)(this.pistonX?.MaxLimit ?? 0 / this.step);
-                        this.currentStep += (int)(this.pistonY?.MaxLimit ?? 0 / this.step);
-                        this.currentStep += (int)(this.pistonZ?.MaxLimit ?? 0 / this.step);
-                        this.pistonX?.go(this.pistonX.MaxLimit-this.gap[0]);
-                        this.pistonY?.go(this.pistonX.MaxLimit-this.gap[1]);
-                        this.pistonZ?.go(this.pistonX.MaxLimit-this.gap[2]);
+                        this.currentStep += (int)((this.pistonY?.MaxLimit ?? 0 / this.step) * this.pistonX?.MaxLimit ?? 1);
+                        this.currentStep += (int)((this.pistonZ?.MaxLimit ?? 0 / this.step) * (this.pistonX?.MaxLimit ?? 1) * this.pistonY?.MaxLimit ?? 1);
+                        this.pistonX?.go(this.pistonX.MaxLimit - this.gap[0]);
+                        this.pistonY?.go(this.pistonX.MaxLimit - this.gap[1]);
+                        this.pistonZ?.go(this.pistonX.MaxLimit - this.gap[2]);
+                        this.maxStep = this.currentStep;
                     }
                 }
                 else //rotor
                 {
                     float z = this.currentStep * this.step;
+                    this.maxStep = (int)(this.pistonZ?.MaxLimit ?? 0 / step);
                     if (this.pistonZ != null)
                     {
                         this.pistonZ.v = this.Velocity;
@@ -180,6 +184,40 @@ namespace IngameScript
             public void control()
             {
                 bool b = false;
+                //progress bar
+                int total = 0, partial = 0;
+                total = this.maxStep;
+                if (this.type == typePrinter.axis)
+                {
+
+                    partial = this.maxStep - this.currentStep;
+                    // t:p=100:x  x= p*100/t
+
+
+                }
+                else
+                {
+                    partial = this.currentStep;
+                }
+                
+                L.Print("advancement:" + (partial * 100 / total) + "%", "printer");
+                if (this.totalBlueprintBlocks > 0 && this.Projector.IsProjecting)
+                {
+                    int remainingBlocks = 0;
+                    foreach (var remainingBlock in this.Projector.RemainingBlocksPerType)
+                    {
+                        if (remainingBlock.Value > 0)
+                        {
+                            remainingBlocks += remainingBlock.Value;
+                        }
+                    }
+
+                    int completedBlocks = Math.Max(0, this.totalBlueprintBlocks - remainingBlocks);
+                    int percent = Math.Min(
+                        100,
+                        (int)((double)completedBlocks * 100 / this.totalBlueprintBlocks));
+                    L.Print("printing completed: " + percent + "%", "printer");
+                }
                 if (this.State == state.error)
                 {
                     this.pistonX?.off();
@@ -220,9 +258,9 @@ namespace IngameScript
                         int x = this.currentStep % maxX;
                         int y = (this.currentStep / maxX) % maxY;
                         int z = this.currentStep / (maxX * maxY);
-                        b = this.pistonX?.go(x * this.step-this.gap[0]) ?? true;
-                        b = b && (this.pistonY?.go(y * this.step-this.gap[0]) ?? true);
-                        b = b && (this.pistonZ?.go(z * this.step-this.gap[0]) ?? true);
+                        b = this.pistonX?.go(x * this.step - this.gap[0]) ?? true;
+                        b = b && (this.pistonY?.go(y * this.step - this.gap[0]) ?? true);
+                        b = b && (this.pistonZ?.go(z * this.step - this.gap[0]) ?? true);
                         if (b && (this.currentStep > 0)) this.currentStep--;
                     }
                     else //rotor
@@ -277,8 +315,8 @@ namespace IngameScript
                 this.lights.ForEach(light =>
                 {
                     light.Color = color;
-                    light.BlinkIntervalSeconds = blink ? 1f : 0f;
-                    light.BlinkLength = blink ? 0.3f : 0f;
+                    light.BlinkIntervalSeconds = blink && light is IMyInteriorLight ? 0.5f : 0f;
+                    light.BlinkLength = blink ? 0.5f : 0f;
                     light.BlinkOffset = 0f;
                     light.Enabled = true;
                 });
@@ -530,11 +568,21 @@ namespace IngameScript
             {
                 Dictionary<string, int> currentCounts = new Dictionary<string, int>();
                 bool blueprintAdvanced = false;
+                int currentTotal = 0;
 
                 foreach (var remainingBlock in Projector.RemainingBlocksPerType)
                 {
                     string blockId = remainingBlock.Key.ToString();
                     currentCounts[blockId] = remainingBlock.Value;
+                    if (remainingBlock.Value > 0)
+                    {
+                        currentTotal += remainingBlock.Value;
+                    }
+                }
+
+                if (totalBlueprintBlocks == 0 && currentTotal > 0)
+                {
+                    totalBlueprintBlocks = currentTotal;
                 }
 
                 if (HasRemainingSnapshot)
