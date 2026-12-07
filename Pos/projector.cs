@@ -185,6 +185,7 @@ namespace IngameScript
                 {
                     printer = new PrinterMonitor(candidate.Name,candidate.Projector);
                     printer.State = loadPrinterState(candidate.Name, candidates.Count);
+                    loadPrinterSteps(candidate.Name, printer.currentStep);
                     printer.SkipWaitElapsedOnce = printer.State == state.waitForWelding;
                     printers.Add(candidate.Name, printer);
                 }

@@ -44,9 +44,9 @@ namespace IngameScript
             public TimeSpan WaitElapsed;
             public bool HasRemainingSnapshot;
             public bool SkipWaitElapsedOnce;
-            public int currentStep = 0;
+            public int[] currentStep = new int[]{0,0,0};
             private int totalBlueprintBlocks = 0;
-            private int maxStep = 0;
+            private int[] maxStep = new int[]{0,0,0};
             private float step = 0;
             public List<IMyShipWelder> welders = new List<IMyShipWelder>();
             public List<IMyLightingBlock> lights = new List<IMyLightingBlock>();
@@ -107,11 +107,14 @@ namespace IngameScript
                 //do something
                 if (this.type == typePrinter.axis)
                 {
-                    if (this.currentStep == 0) //first time
+                    bool firstTime=true;
+                    for (int i=0;firstTime&&i<this.currentStep.Length;i++)
+                        firstTime=this.currentStep[i]==0;
+                    if (firstTime) //first time
                     {
-                        this.currentStep += (int)(this.pistonX?.MaxLimit ?? 0 / this.step);
-                        this.currentStep += (int)((this.pistonY?.MaxLimit ?? 0 / this.step) * this.pistonX?.MaxLimit ?? 1);
-                        this.currentStep += (int)((this.pistonZ?.MaxLimit ?? 0 / this.step) * (this.pistonX?.MaxLimit ?? 1) * this.pistonY?.MaxLimit ?? 1);
+                        this.currentStep[0]= (int)(this.pistonX?.MaxLimit ?? 0 / this.step);
+                        this.currentStep[1]= (int)(this.pistonY?.MaxLimit ?? 0 / this.step);
+                        this.currentStep[2]= (int)(this.pistonZ?.MaxLimit ?? 0 / this.step);
                         this.pistonX?.go(this.pistonX.MaxLimit - this.gap[0]);
                         this.pistonY?.go(this.pistonX.MaxLimit - this.gap[1]);
                         this.pistonZ?.go(this.pistonX.MaxLimit - this.gap[2]);
@@ -120,8 +123,8 @@ namespace IngameScript
                 }
                 else //rotor
                 {
-                    float z = this.currentStep * this.step;
-                    this.maxStep = (int)(this.pistonZ?.MaxLimit ?? 0 / step);
+                    float z = this.currentStep[0] * this.step;
+                    this.maxStep[0] = (int)(this.pistonZ?.MaxLimit ?? 0 / step);
                     if (this.pistonZ != null)
                     {
                         this.pistonZ.v = this.Velocity;
@@ -145,7 +148,7 @@ namespace IngameScript
             public void stop()
             {
                 this.State = state.goHome;
-                this.currentStep = 0;
+                this.currentStep = new int[]{0,0,0};
                 this.welder(false);
                 this.sensors.ForEach(sensor => sensor.Enabled = false);
                 this.KnownBlocks.Clear();
@@ -184,10 +187,12 @@ namespace IngameScript
             public void control()
             {
                 bool b = false;
-                //progress bar
+                //*****************************progress bar
+                for(int i=0;i<3;i++)
+                L.Print("step["+i+"]: "+(this.type == typePrinter.axis ? this.maxStep[i]-this.currentStep[i] : this.currentStep[i]),"printer");
                 int total = 0, partial = 0;
-                total = this.maxStep;
-                if (this.type == typePrinter.axis)
+                //total = this.maxStep;
+                /*if (this.type == typePrinter.axis)
                 {
 
                     partial = this.maxStep - this.currentStep;
@@ -198,7 +203,7 @@ namespace IngameScript
                 else
                 {
                     partial = this.currentStep;
-                }
+                }*/
                 
                 if (total > 0)
                 {
@@ -256,27 +261,41 @@ namespace IngameScript
                             int y = (step / maxx) % maxy;
                             int z = step / (maxx * maxy);
                         */
-                        int maxX = Math.Max(1, (int)(this.pistonX?.MaxLimit ?? 0));
-                        int maxY = Math.Max(1, (int)(this.pistonY?.MaxLimit ?? 0));
-                        int x = this.currentStep % maxX;
-                        int y = (this.currentStep / maxX) % maxY;
-                        int z = this.currentStep / (maxX * maxY);
-                        b = this.pistonX?.go(x * this.step - this.gap[0]) ?? true;
-                        b = b && (this.pistonY?.go(y * this.step - this.gap[0]) ?? true);
-                        b = b && (this.pistonZ?.go(z * this.step - this.gap[0]) ?? true);
-                        if (b && (this.currentStep > 0)) this.currentStep--;
+                        Piston[] pistons= new Piston[3] {this.pistonX,this.pistonY,this.pistonZ};
+                        b=true;
+                        for(int i=0;i<pistons.Length;i++)
+                        {
+                            b=b&& (pistons[i]?.go(this.currentStep[i] * this.step - this.gap[0]) ?? true);
+                        }
+                        if (b)
+                        {
+                            b=true;
+                            for (int i=0;i<this.currentStep.Length&&b;i++)
+                                b=b&&(this.currentStep[i]>0);
+                            if (b)
+                            {
+                                b=true;
+                                for (int i=0;i<this.currentStep.Length&&b;i++)
+                                {
+                                    this.currentStep[i]--;
+                                    if (this.currentStep[i]<0) this.currentStep[i]=0;
+                                    else b=false;
+                                }
+
+                            }
+                        }
                     }
                     else //rotor
                     {
                         if (this.pistonZ != null)
                         {
-                            b = this.pistonZ.go((int)(this.currentStep * this.step));
+                            b = this.pistonZ.go((int)(this.currentStep[0] * this.step));
                             if (this.rotorX != null)
                             {
                                 b = b && (this.alfa0 > this.rotorX.a);
                                 this.alfa0 = this.rotorX.a;
                             }
-                            if (b) this.currentStep++;
+                            if (b) this.currentStep[0]++;
                         }
                     }
                 }

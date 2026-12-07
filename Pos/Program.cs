@@ -68,6 +68,7 @@ namespace IngameScript
             }
             legacyStateString = ini.Get("Printer", "StateOfPrinter").ToString();
 
+
         }
         static System.Action<String> mEcho;  // A pointer to the Echo method
         static IMyGridTerminalSystem MyGTS;  // A pointer to the grid terminal system
@@ -103,7 +104,8 @@ namespace IngameScript
                     ? state.pause
                     : printer.State;
                 ini.Set(getPrinterStateSection(printer.Name), "StateOfPrinter", stateToSave.ToString());
-                ini.Set(getPrinterStateSection(printer.Name), "Step", printer.currentStep);
+                for (int i=0;i<printer.currentStep.Length;i++)
+                    ini.Set(getPrinterStateSection(printer.Name), "Step"+i, printer.currentStep[i]);
             }
 
             Storage = ini.ToString();
@@ -220,6 +222,32 @@ namespace IngameScript
 
             return state.stop;
         }
+
+        void loadPrinterSteps(string printerName, int[] currentStep)
+        {
+            string section = getPrinterStateSection(printerName);
+            for (int stepIndex = 0; stepIndex < currentStep.Length; stepIndex++)
+            {
+                string savedStep = ini.Get(section, "Step" + stepIndex).ToString();
+                if (string.IsNullOrEmpty(savedStep))
+                {
+                    currentStep[stepIndex] = 0;
+                    continue;
+                }
+
+                int parsedStep;
+                if (int.TryParse(savedStep, out parsedStep) && parsedStep >= 0)
+                {
+                    currentStep[stepIndex] = parsedStep;
+                }
+                else
+                {
+                    L.Error("Unable to parse Step" + stepIndex + " for '" + printerName + "': " + savedStep);
+                    currentStep[stepIndex] = 0;
+                }
+            }
+        }
+
         void processPrinterCommand(string argument, List<PrinterMonitor> activePrinters)
         {
             if (string.IsNullOrWhiteSpace(argument))

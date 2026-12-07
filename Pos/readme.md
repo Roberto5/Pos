@@ -35,11 +35,10 @@ Il controllo del movimento di pistoni e saldatrici non è incluso.
 ### axis
 
 è una stampante contenente pistoni in uno o 3 assi, x y z.
-il current step è calcolato :
-step = x + y * maxx + z * maxx * maxy
-int x = step % maxx;
-int y = (step / maxx) % maxy;
-int z = step / (maxx * maxy);
+quando lo stato è stop i pistoni devo essere a 0
+quando lo stato si avvia per la prima volta si spostano i pistoni alla massima lunghezza.
+prima si ritira i pistoni x,
+
 
 ### rotor
 

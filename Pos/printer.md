@@ -260,7 +260,7 @@ disabilitate dal metodo attuale.
 | `WaitElapsed` | `TimeSpan` | Tempo accumulato nello stato `waitForWelding`. |
 | `HasRemainingSnapshot` | `bool` | Indica se esiste già uno snapshot dei conteggi residui. |
 | `SkipWaitElapsedOnce` | `bool` | Salta il primo accumulo di attesa dopo il passaggio a `waitForWelding`. |
-| `currentStep` | `int` | Passo corrente nella sequenza di costruzione. |
+| `currentStep` | `int[]` | Passi correnti degli assi X, Y e Z; in modalità `rotor` usa l'indice 0 per Z. |
 | `welders` | `List<IMyShipWelder>` | Saldatrici controllate dalla stampante. |
 | `lights` | `List<IMyLightingBlock>` | Luci controllate dalla stampante. |
 | `sensors` | `List<IMySensorBlock>` | Sensori associati alla stampante. |
@@ -275,13 +275,17 @@ Il programma esterno salva per ogni stampante una sezione:
 ```ini
 [Printer:<nome>]
 StateOfPrinter=<stato>
-Step=<currentStep>
+Step0=<passo X o Z>
+Step1=<passo Y>
+Step2=<passo Z>
 ```
 
 Lo stato `start` viene salvato come `pause`, evitando il riavvio automatico
-della stampante dopo il reload dello script. `stop`, `pause`, `goHome`,
+della stampante dopo il reload dello script. Stato e passi vengono caricati
+quando il monitor della stampante viene creato. `stop`, `pause`, `goHome`,
 `waitForWelding` e gli altri stati vengono ripristinati secondo il valore
-salvato se viene riconosciuto dall'enum.
+salvato se viene riconosciuto dall'enum; i passi non presenti o non validi
+vengono inizializzati a zero.
 
 ## Avvertenze operative
 
