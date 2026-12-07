@@ -130,13 +130,13 @@ namespace IngameScript
                     this.maxStep[0] = (int)(this.pistonZ?.MaxLimit ?? 0 / step);
                     if (this.pistonZ != null)
                     {
-                        this.pistonZ.setVelocity(this.WorkingPistonVelocity);
+                        this.pistonZ.v = this.WorkingPistonVelocity;
                         movePistonZ(z);
                     }
                     else L.Error("pistonZ not found");
                     if (this.pistonY != null)
                     {
-                        this.pistonY.setVelocity(this.WorkingPistonVelocity);
+                        this.pistonY.v = this.WorkingPistonVelocity;
                         this.pistonY.retract();
                     }
                     else L.Error("pistonY not found");
@@ -970,9 +970,9 @@ namespace IngameScript
                     return;
                 }
 
-                if (this.pistonX != null) this.pistonX.setVelocity(velocity.Value);
-                if (this.pistonY != null) this.pistonY.setVelocity(velocity.Value);
-                if (this.pistonZ != null) this.pistonZ.setVelocity(velocity.Value);
+                if (this.pistonX != null) this.pistonX.v = velocity.Value;
+                if (this.pistonY != null) this.pistonY.v = velocity.Value;
+                if (this.pistonZ != null) this.pistonZ.v = velocity.Value;
             }
 
             bool movePistonZ(float target)
