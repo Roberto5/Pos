@@ -121,8 +121,8 @@ dalla posizione memorizzata.
 Imposta `state.goHome`, azzera `currentStep`, disabilita saldatrici e sensori,
 cancella gli snapshot dei blocchi e ferma il monitoraggio dell'attesa.
 
-In modalità `axis` chiede a tutti i pistoni di raggiungere zero. In modalità
-`rotor` estende Y e arresta il rotore X. 
+In modalità `axis` riporta X e Y al centro dell'area di scansione configurata
+e Z a zero. In modalità `rotor` estende Y e arresta il rotore X.
 
 ## Stati
 
@@ -130,7 +130,7 @@ In modalità `axis` chiede a tutti i pistoni di raggiungere zero. In modalità
 
 | Stato | Significato | luci |
 | --- | --- | --- |
-| `stop` | Stampante fermata e, in modalità `axis`, eventualmente già rientrata in posizione zero. | Niente |
+| `stop` | Stampante ferma; in modalità `axis`, X/Y sono al centro dell'area di scansione e Z a zero. | Niente |
 | `goHome` | Movimento verso la posizione iniziale. | lampeggianti verdi |
 | `start` | Stato operativo: controllo della posizione e monitoraggio della costruzione. | lampeggianti gialle |
 | `pause` | Movimento degli attuatori fermato da `pause()`. | lampeggianti blu |
@@ -160,8 +160,8 @@ currentStep[2] = indice del piano Z, da 0 al massimo raggiungibile
 Una volta raggiunta ogni posizione, il cursore avanza alla successiva. Dopo
 l'ultimo punto XY, Z scende di uno `step` e la scansione riparte dal centro;
 questa sequenza prosegue fino al piano Z zero. Sul piano zero la stampante
-rimane all'ultimo punto della spirale. Lo stato `stop`, invece, riporta tutti
-i pistoni axis a zero prima di passare a `stop`.
+rimane all'ultimo punto della spirale. Lo stato `stop` riporta X e Y al centro
+dell'area di scansione e Z a zero prima di passare a `stop`.
 
 I comandi `nextz <nome>` e `prevz <nome>` selezionano rispettivamente il piano
 successivo o precedente di uno `step` e azzerano il cursore XY, così la scansione
@@ -171,8 +171,9 @@ modalità `axis`; agli estremi il piano resta limitato all'intervallo
 `start`, il nuovo target viene applicato dal ciclo di controllo; negli altri
 stati resta selezionato per la successiva ripresa.
 
-Quando lo stato è `goHome`, il metodo porta Z, Y e X a zero. Dopo il
-completamento dei tre movimenti lo stato passa a `stop`.
+Quando lo stato è `goHome`, il metodo porta X e Y al centro dell'area di
+scansione configurata e Z a zero. Dopo il completamento dei tre movimenti lo
+stato passa a `stop`.
 
 Mentre lo stato è `waitForWelding`, ferma Y, X e Z; in modalità `axis` Y viene
 fermato esplicitamente e X/Z vengono arrestati con la gestione comune.

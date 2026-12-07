@@ -233,8 +233,9 @@ namespace IngameScript
                 //go home
                 if (this.type == typePrinter.axis)
                 {
-                    this.pistonX?.go(0);
-                    this.pistonY?.go(0);
+                    Vector2 homePosition = getAxisHomePosition();
+                    this.pistonX?.go(homePosition.X - this.gap[0]);
+                    this.pistonY?.go(homePosition.Y - this.gap[1]);
                     this.pistonZ?.go(0);
 
                 }
@@ -346,9 +347,10 @@ namespace IngameScript
                 {
                     if (this.type == typePrinter.axis)
                     {
+                        Vector2 homePosition = getAxisHomePosition();
                         b = this.pistonZ?.go(0) ?? true;
-                        b = b && (this.pistonY?.go(0) ?? true);
-                        b = b && (this.pistonX?.go(0) ?? true);
+                        b = b && (this.pistonY?.go(homePosition.Y - this.gap[1]) ?? true);
+                        b = b && (this.pistonX?.go(homePosition.X - this.gap[0]) ?? true);
                     }
                     else //rotor
                     {
@@ -774,6 +776,16 @@ namespace IngameScript
                 }
 
                 return (int)Math.Floor(this.pistonZ.MaxLimit / this.step);
+            }
+
+            Vector2 getAxisHomePosition()
+            {
+                if (this.axisSpiralPath.Count == 0)
+                {
+                    buildAxisSpiralPath();
+                }
+
+                return this.axisSpiralPath[0];
             }
 
             void buildAxisSpiralPath()
