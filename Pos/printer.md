@@ -159,7 +159,7 @@ e Z a zero. In modalità `rotor` estende Y e arresta il rotore X.
 | `goHome` | Movimento verso la posizione iniziale. | lampeggianti verdi |
 | `start` | Stato operativo: controllo della posizione e monitoraggio della costruzione. | lampeggianti gialle |
 | `pause` | Movimento degli attuatori fermato da `pause()`. | lampeggianti blu |
-| `error` | Stato disponibile al programma, ma non impostato direttamente dai metodi di `PrinterMonitor`. | rosse fisse |
+| `error` | Il comando `collision` ferma pistoni, rotore e saldatrici; in modalità `axis` salva il piano Z corrente per la ripresa. | rosse fisse |
 | `waitForWelding` | Attesa del completamento dei blocchi incompleti rilevati sulla griglia. | lampeggianti gialle |
 
 ## Controllo del movimento

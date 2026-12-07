@@ -50,7 +50,7 @@ namespace IngameScript
             Log.Echo = true;
             Log.blink = true;
             LogItem.dim = 20;
-            //Piston.debug = true;
+            Piston.debug = true;
             //Rotor.debugMode = true;
             // get lcds
             List<IMyTerminalBlock> debugBlocks = new List<IMyTerminalBlock>();

@@ -364,7 +364,16 @@ namespace IngameScript
                     this.pistonZ?.off();
                     this.rotorX?.off();
                     this.welder(false);
-                    this.currentStep[2] = (int)((this.pistonZ?.x ?? 0) / this.step);
+                    if (this.type == typePrinter.axis && this.step > 0)
+                    {
+                        this.maxStep[2] = getMaximumZStep();
+                        float currentZ = this.pistonZ == null ? 0f : this.pistonZ.x;
+                        int currentZStep = (int)Math.Floor(
+                            (currentZ + this.gap[2]) / this.step);
+                        this.currentStep[2] = Math.Max(
+                            0,
+                            Math.Min(currentZStep, this.maxStep[2]));
+                    }
                 }
                 if (this.State == state.goHome)
                 {
@@ -403,7 +412,9 @@ namespace IngameScript
                         bool yReached = this.pistonY?.go(target.Y - this.gap[1]) ?? true;
                         bool zReached = movePistonZ(targetZ);
                         b = xReached && yReached && zReached;
-
+                        L.Print("x:'"+pistonX.x+"'");
+                        L.Print("y:'"+pistonY.x+"'");
+                        L.Print("z:'"+pistonZ.x+"'");
                         if (b)
                         {
                             if (pathIndex + 1 < this.axisSpiralPath.Count)
@@ -972,10 +983,8 @@ namespace IngameScript
                 float reachableTarget = Math.Max(
                     this.pistonZ.MinLimit,
                     Math.Min(target, this.pistonZ.MaxLimit));
-                
-                bool b =this.pistonZ.go(reachableTarget);
-                this.welder(this.pistonZ.v<0);
-                return b;
+                this.welder(reachableTarget <= this.pistonZ.x);
+                return this.pistonZ.go(reachableTarget);
             }
 
             int getNearestPositionIndex(List<float> positions, float target)
