@@ -95,7 +95,4 @@ lo script controlla il carico e se uno o più componenti essenziali per la costr
 
 
 # todo
-- collaudo sensore anti collisione
-- collaudo printer tipo axis
 - migliore supporto lcd da parte di log
-- progress bar
