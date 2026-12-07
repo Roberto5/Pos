@@ -196,6 +196,7 @@ namespace IngameScript
                 }
             }
             L.Print();
+            L.clear();
         }
 
         state loadPrinterState(string printerName, int configuredPrinterCount)
