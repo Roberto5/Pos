@@ -200,7 +200,10 @@ namespace IngameScript
                     partial = this.currentStep;
                 }
                 
-                L.Print("advancement:" + (partial * 100 / total) + "%", "printer");
+                if (total > 0)
+                {
+                    L.Print("advancement:" + (partial * 100 / total) + "%", "printer");
+                }
                 if (this.totalBlueprintBlocks > 0 && this.Projector.IsProjecting)
                 {
                     int remainingBlocks = 0;
@@ -316,7 +319,7 @@ namespace IngameScript
                 {
                     light.Color = color;
                     light.BlinkIntervalSeconds = blink && light is IMyInteriorLight ? 0.5f : 0f;
-                    light.BlinkLength = blink ? 0.5f : 0f;
+                    light.BlinkLength = blink ? 50f : 0f;// testato in game, i valori sono tra 0 e 100
                     light.BlinkOffset = 0f;
                     light.Enabled = true;
                 });
