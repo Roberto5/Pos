@@ -231,12 +231,12 @@ Math.Max(0,Math.Min(Ŭ,this.Ĝ[2]));}}if(this.n==state.goHome){ľ(this.ġ);if(th
 ==this.į.ń)ť=this.İ?.Ş(0)??true;}else ť=this.İ?.Ş(0)??true;}if(ť)this.n=state.stop;}if(this.n==state.start){if(this.Ĵ==
 typePrinter.axis){if(this.ĵ.Count==0){Ł();}int ŭ=Math.Max(0,Math.Min(this.w[0]-1,this.ĵ.Count-1));Vector2 Ů=this.ĵ[ŭ];float ů=this.
 w[2]*this.ģ-this.ĳ[2];bool Ű=this.Į?.Ş(Ů.X-this.ĳ[0])??true;bool ű=this.į?.Ş(Ů.Y-this.ĳ[1])??true;bool Ų=ņ(ů);ť=Ű&&ű&&Ų;R
-.Õ("x:'"+Į.ū+"'");R.Õ("y:'"+į.ū+"'");R.Õ("z:'"+İ.ū+"'");if(ť){if(ŭ+1<this.ĵ.Count){this.w[0]=ŭ+2;}else if(this.w[2]>0){
-this.w[0]=1;this.w[2]--;}}}else{if(this.İ!=null){ť=ņ(this.w[0]*this.ģ);if(this.Ĳ!=null){ť=ť&&(this.Ģ>this.Ĳ.ŉ);this.Ģ=this.Ĳ
-.ŉ;}if(ť)this.w[0]++;}}}if(this.n==state.waitForWelding){if(this.Ĵ==typePrinter.axis)this.į?.Š();this.Į?.Š();this.İ?.Š();
-}}public void Ô(){Color ų;bool I;switch(this.n){case state.goHome:ų=new Color(0,255,0);I=true;break;case state.start:case
-state.waitForWelding:ų=new Color(255,255,0);I=true;break;case state.pause:ų=new Color(0,0,255);I=true;break;case state.error:
-ų=new Color(255,0,0);I=false;break;default:this.Ĭ.ForEach(Ô=>Ô.Enabled=false);return;}this.Ĭ.ForEach(Ô=>{Ô.Color=ų;Ô.
+.Õ("x:'"+Į?.ū+"'");R.Õ("y:'"+į?.ū+"'");R.Õ("z:'"+İ?.ū+"'");if(ť){if(ŭ+1<this.ĵ.Count){this.w[0]=ŭ+2;}else if(this.w[2]>0)
+{this.w[0]=1;this.w[2]--;}}}else{if(this.İ!=null){ť=ņ(this.w[0]*this.ģ);if(this.Ĳ!=null){ť=ť&&(this.Ģ>this.Ĳ.ŉ);this.Ģ=
+this.Ĳ.ŉ;}if(ť)this.w[0]++;}}}if(this.n==state.waitForWelding){if(this.Ĵ==typePrinter.axis)this.į?.Š();this.Į?.Š();this.İ?.Š
+();}}public void Ô(){Color ų;bool I;switch(this.n){case state.goHome:ų=new Color(0,255,0);I=true;break;case state.start:
+case state.waitForWelding:ų=new Color(255,255,0);I=true;break;case state.pause:ų=new Color(0,0,255);I=true;break;case state.
+error:ų=new Color(255,0,0);I=false;break;default:this.Ĭ.ForEach(Ô=>Ô.Enabled=false);return;}this.Ĭ.ForEach(Ô=>{Ô.Color=ų;Ô.
 BlinkIntervalSeconds=I&&Ô is IMyInteriorLight?0.5f:0f;Ô.BlinkLength=I?50f:0f;Ô.BlinkOffset=0f;Ô.Enabled=true;});}void Ľ(bool Ŵ)=>this.ī.
 ForEach(Ľ=>Ľ.Enabled=Ŵ);public void đ(){this.ī.Clear();this.Ĭ.Clear();this.ĭ.Clear();List<IMyTerminalBlock>Ŷ=Program.ŵ(s);if(Ŷ
 ==null)return;foreach(IMyTerminalBlock Q in Ŷ){if(Q is IMyShipWelder){ī.Add(Q as IMyShipWelder);}if(Q is IMyLightingBlock)

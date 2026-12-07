@@ -414,9 +414,9 @@ namespace IngameScript
                         bool yReached = this.pistonY?.go(target.Y - this.gap[1]) ?? true;
                         bool zReached = movePistonZ(targetZ);
                         b = xReached && yReached && zReached;
-                        L.Print("x:'"+pistonX.x+"'");
-                        L.Print("y:'"+pistonY.x+"'");
-                        L.Print("z:'"+pistonZ.x+"'");
+                        /*L.Print("x:'"+pistonX?.x+"'");
+                        L.Print("y:'"+pistonY?.x+"'");
+                        L.Print("z:'"+pistonZ?.x+"'");*/
                         if (b)
                         {
                             if (pathIndex + 1 < this.axisSpiralPath.Count)
