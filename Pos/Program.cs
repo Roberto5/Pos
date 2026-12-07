@@ -279,7 +279,8 @@ namespace IngameScript
                     printer.stop();
                     break;
                 case "collision":
-                    printer.pause();
+                   printer.State=state.error;
+                    printer.control();
                     break;
             }
         }

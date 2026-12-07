@@ -53,6 +53,7 @@ namespace IngameScript
             public Piston pistonY;
             public Piston pistonZ;
             public Rotor rotorX;
+            public float[] gap = new float[3] { 0f, 0f, 0f };
             public typePrinter type = typePrinter.axis;
 
             /**
@@ -66,12 +67,25 @@ namespace IngameScript
                 this.Name = name;
                 this.Projector = projector;
                 MyIni ini = getINI(projector);
+
                 this.step = ini == null ? 2.5f : ini.Get("Printer", "step").ToSingle();
                 this.type = ini != null
                     && ini.Get("Printer", "type").ToString() == "rotor"
                     ? typePrinter.rotor
                     : typePrinter.axis;
                 if (this.step <= 0) this.step = 2.5f;
+                if (ini!=null)
+                {
+                    string[] axe=new String[] {"x","y","z"};
+                    for(int i=0;i<axe.Length;i++)
+                    {
+                        float gap = ini.Get("Printer", "gap"+axe).ToSingle(-1f);
+                        if (gap>0) this.gap[i]=gap;
+                    }
+                    
+                }
+
+
             }
 
             /**
@@ -96,9 +110,9 @@ namespace IngameScript
                         this.currentStep += (int)(this.pistonX?.MaxLimit ?? 0 / this.step);
                         this.currentStep += (int)(this.pistonY?.MaxLimit ?? 0 / this.step);
                         this.currentStep += (int)(this.pistonZ?.MaxLimit ?? 0 / this.step);
-                        this.pistonX?.extend();
-                        this.pistonY?.extend();
-                        this.pistonZ?.extend();
+                        this.pistonX?.go(this.pistonX.MaxLimit-this.gap[0]);
+                        this.pistonY?.go(this.pistonX.MaxLimit-this.gap[1]);
+                        this.pistonZ?.go(this.pistonX.MaxLimit-this.gap[2]);
                     }
                 }
                 else //rotor
@@ -166,7 +180,7 @@ namespace IngameScript
             public void control()
             {
                 bool b = false;
-                if (this.State==state.error)
+                if (this.State == state.error)
                 {
                     this.pistonX?.off();
                     this.pistonY?.off();
@@ -206,9 +220,9 @@ namespace IngameScript
                         int x = this.currentStep % maxX;
                         int y = (this.currentStep / maxX) % maxY;
                         int z = this.currentStep / (maxX * maxY);
-                        b = this.pistonX?.go(x * this.step) ?? true;
-                        b = b && (this.pistonY?.go(y * this.step) ?? true);
-                        b = b && (this.pistonZ?.go(z * this.step) ?? true);
+                        b = this.pistonX?.go(x * this.step-this.gap[0]) ?? true;
+                        b = b && (this.pistonY?.go(y * this.step-this.gap[0]) ?? true);
+                        b = b && (this.pistonZ?.go(z * this.step-this.gap[0]) ?? true);
                         if (b && (this.currentStep > 0)) this.currentStep--;
                     }
                     else //rotor
