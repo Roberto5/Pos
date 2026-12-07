@@ -49,4 +49,4 @@ l'asse y è automatizzato con un sensore mentre l'asse z definisce lo step.
 # todo
 - auto stop alla fine della stampa
 - utilizzo sensore nel tipo axis per evitare collisioni della saldatrice, ed utilizzo stato error
-- indagare su errore null
+- collaudo printer tipo axis
