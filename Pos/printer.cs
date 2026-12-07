@@ -37,8 +37,8 @@ namespace IngameScript
             //public float Velocity = 0.5f;
             public float rotation = Program.defaultRPM;
             public int ComponentStockThreshold = Program.PrinterComponentStockThreshold;
-            public float WorkingPistonVelocity=Program.defaultWorkingVelocity;
-            public float HomingPistonVelocity=Program.defaultHomingVelocity;
+            public float WorkingPistonVelocity = Program.defaultWorkingVelocity;
+            public float HomingPistonVelocity = Program.defaultHomingVelocity;
             private float alfa0 = 0;
             public HashSet<Vector3I> KnownBlocks = new HashSet<Vector3I>();
             public HashSet<Vector3I> IncompleteBlocks = new HashSet<Vector3I>();
@@ -131,7 +131,7 @@ namespace IngameScript
                     if (this.pistonZ != null)
                     {
                         this.pistonZ.setVelocity(this.WorkingPistonVelocity);
-                        this.pistonZ.go(z);
+                        movePistonZ(z);
                     }
                     else L.Error("pistonZ not found");
                     if (this.pistonY != null)
@@ -401,7 +401,7 @@ namespace IngameScript
                         float targetZ = this.currentStep[2] * this.step - this.gap[2];
                         bool xReached = this.pistonX?.go(target.X - this.gap[0]) ?? true;
                         bool yReached = this.pistonY?.go(target.Y - this.gap[1]) ?? true;
-                        bool zReached = this.pistonZ?.go(targetZ) ?? true;
+                        bool zReached = movePistonZ(targetZ);
                         b = xReached && yReached && zReached;
 
                         if (b)
@@ -421,7 +421,7 @@ namespace IngameScript
                     {
                         if (this.pistonZ != null)
                         {
-                            b = this.pistonZ.go((int)(this.currentStep[0] * this.step));
+                            b = movePistonZ(this.currentStep[0] * this.step);
                             if (this.rotorX != null)
                             {
                                 b = b && (this.alfa0 > this.rotorX.a);
@@ -960,6 +960,22 @@ namespace IngameScript
                 if (this.pistonX != null) this.pistonX.setVelocity(velocity.Value);
                 if (this.pistonY != null) this.pistonY.setVelocity(velocity.Value);
                 if (this.pistonZ != null) this.pistonZ.setVelocity(velocity.Value);
+            }
+
+            bool movePistonZ(float target)
+            {
+                if (this.pistonZ == null)
+                {
+                    return true;
+                }
+
+                float reachableTarget = Math.Max(
+                    this.pistonZ.MinLimit,
+                    Math.Min(target, this.pistonZ.MaxLimit));
+                
+                bool b =this.pistonZ.go(reachableTarget);
+                this.welder(this.pistonZ.v<0);
+                return b;
             }
 
             int getNearestPositionIndex(List<float> positions, float target)

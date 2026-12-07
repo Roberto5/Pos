@@ -124,6 +124,9 @@ In modalità `axis`, al primo avvio porta Z al piano più alto raggiungibile con
 incrementi di `step` e avvia la scansione XY dal centro. In modalità `rotor`,
 porta Z alla posizione corrispondente allo step corrente, ritrae Y, avvia il
 rotore X e segnala l'errore se Z, Y o rotorX non sono stati trovati.
+Durante un movimento crescente del pistone Z le saldatrici vengono disabilitate
+e riabilitate quando Z raggiunge il target; durante un movimento decrescente
+restano abilitate.
 
 Il valore `currentStep` già assegnato o ripristinato viene preservato da
 `start()` se i parametri di movimento non sono cambiati. Se cambia `step`,
