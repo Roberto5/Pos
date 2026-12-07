@@ -164,6 +164,7 @@ namespace IngameScript
                    
                 L.Print(printer.Name + ": " + printer.State
                     + (blueprintAdvanced ? " (blueprint avanzato)" : ""), "printer");
+                printer.printLowStock();
             }
             if (!onePrinterIsActive) Runtime.UpdateFrequency = UpdateFrequency.None;
             
@@ -172,7 +173,7 @@ namespace IngameScript
             {
                 L.Error("Errore configurazione: " + configurationErrors[errorIndex]);
             }
-
+/*
             L.Print("Cargo Items:", "printer");
             for (int i = 0; i < cargoItems.Count; i++)
             {
@@ -182,7 +183,9 @@ namespace IngameScript
             for (int i = 0; i < requestedItems.Count; i++)
             {
                 L.Print(requestedItems[i].ToString(), "printer");
-            }
+            }*/
+            
+
             if (hasUnsupportedBlocks)
             {
                 L.Print("Unsupported blocks:", "printer");

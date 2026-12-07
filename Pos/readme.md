@@ -45,3 +45,8 @@ int z = step / (maxx * maxy);
 
 è una stampante che ha un rotore come asse x e un pistone come asse y che fanno coordinate polari, ed un pistone come asse z
 l'asse y è automatizzato con un sensore mentre l'asse z definisce lo step.
+
+# todo
+- auto stop alla fine della stampa
+- utilizzo sensore nel tipo axis per evitare collisioni della saldatrice, ed utilizzo stato error
+- indagare su errore null

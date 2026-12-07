@@ -35,6 +35,8 @@ namespace IngameScript
             public IMyProjector Projector;
             public state State;
             public float Velocity = 0.5f;
+            public float rotation = 3;
+            private float alfa0 = 0;
             public HashSet<Vector3I> KnownBlocks = new HashSet<Vector3I>();
             public HashSet<Vector3I> IncompleteBlocks = new HashSet<Vector3I>();
             private HashSet<MyItemType> LowStockComponents = new HashSet<MyItemType>();
@@ -114,7 +116,11 @@ namespace IngameScript
                         this.pistonY.retract();
                     }
                     else L.Error("pistonY not found");
-                    if (this.rotorX!=null) this.rotorX.on(this.Velocity);
+                    if (this.rotorX != null)
+                    {
+                        this.rotorX.on(this.rotation);
+                        this.alfa0 = this.rotorX.a;
+                    }
                     else L.Error("rotorX not found");
                 }
             }
@@ -170,8 +176,12 @@ namespace IngameScript
                     }
                     else //rotor
                     {
-                        if (this.pistonY.x == this.pistonY.MaxLimit)
-                            b = this.pistonZ?.go(0) ?? true;
+                        if (this.pistonY != null)
+                        {
+                            if (this.pistonY.x == this.pistonY.MaxLimit)
+                                b = this.pistonZ?.go(0) ?? true;
+                        }
+                        else b = this.pistonZ?.go(0) ?? true;
                     }
                     if (b) this.State = state.stop;
                 }
@@ -184,19 +194,27 @@ namespace IngameScript
                             int y = (step / maxx) % maxy;
                             int z = step / (maxx * maxy);
                         */
-                        int x = this.currentStep % (int)this.pistonX.MaxLimit;
-                        int y = (this.currentStep / (int)this.pistonX.MaxLimit) % (int)this.pistonY.MaxLimit;
-                        int z = this.currentStep / (int)(this.pistonX.MaxLimit * this.pistonY.MaxLimit);
+                        int maxX = Math.Max(1, (int)(this.pistonX?.MaxLimit ?? 0));
+                        int maxY = Math.Max(1, (int)(this.pistonY?.MaxLimit ?? 0));
+                        int x = this.currentStep % maxX;
+                        int y = (this.currentStep / maxX) % maxY;
+                        int z = this.currentStep / (maxX * maxY);
                         b = this.pistonX?.go(x * this.step) ?? true;
                         b = b && (this.pistonY?.go(y * this.step) ?? true);
                         b = b && (this.pistonZ?.go(z * this.step) ?? true);
-                        if (b&&(this.currentStep>0)) this.currentStep--;
+                        if (b && (this.currentStep > 0)) this.currentStep--;
                     }
                     else //rotor
                     {
                         if (this.pistonZ != null)
                         {
-                            if (this.pistonZ.go((int)(this.currentStep * this.step))) this.currentStep++;
+                            b = this.pistonZ.go((int)(this.currentStep * this.step));
+                            if (this.rotorX != null)
+                            {
+                                b = b && (this.alfa0 > this.rotorX.a);
+                                this.alfa0 = this.rotorX.a;
+                            }
+                            if (b) this.currentStep++;
                         }
                     }
                 }
@@ -442,10 +460,23 @@ namespace IngameScript
                 if (LowStockComponents.Count > 0 && State == state.start)
                 {
                     State = state.waitForWelding;
+
                     WaitElapsed = TimeSpan.Zero;
                 }
             }
+            public void printLowStock()
+            {
+                if (this.LowStockComponents.Count > 0)
+                {
 
+
+                    L.Print(Name + ": aspettando risorse", "printer");
+                    foreach (MyItemType componentType in LowStockComponents)
+                    {
+                        L.Print(componentType.SubtypeId + "\n", "printer");
+                    }
+                }
+            }
             public bool updateRemainingBlockSnapshot()
             {
                 Dictionary<string, int> currentCounts = new Dictionary<string, int>();
