@@ -7,12 +7,27 @@ Ogni proiettore da gestire deve avere nei Custom Data:
 ```ini
 [Printer]
 name=Stampante1
---optional
-step=2.5 or 0.5 
-type=axis or rotor
+step=2.5
+type=axis
+; limiti XY opzionali per axis, espressi in passi da posizione rientrata
+minXStep=2
+maxXStep=12
+minYStep=1
+maxYStep=8
 ```
 
 Il nome deve essere univoco, non contenere parentesi quadre, `=` o ritorni a capo, e ogni stampante deve usare una griglia distinta. I proiettori senza `name`, con nomi duplicati o sulla stessa griglia vengono ignorati e segnalati sul Programmable Block.
+
+I limiti `minXStep`, `maxXStep`, `minYStep` e `maxYStep` sono facoltativi e
+valgono solo per stampanti `axis`. Sono conteggi di incrementi `step` dal
+pistone completamente rientrato (passo `0`); se non specificati, la scansione
+usa l'intera corsa. I valori sono limitati alla corsa raggiungibile. Questi
+limiti vanno misurati e impostati manualmente: il Programmable Block non può
+leggere dal proiettore le dimensioni X/Y del blueprint.
+I parametri della sezione `[Printer]` vengono riletti a ogni comando
+`start <nome>`: dopo aver modificato i Custom Data basta riavviare la stampante,
+senza ricompilare lo script. Se cambia un parametro di movimento, la scansione
+riparte dall'inizio con i nuovi valori.
 
 ## Comandi
 

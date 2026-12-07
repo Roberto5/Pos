@@ -142,6 +142,14 @@ namespace IngameScript
                     continue;
                 }
 
+                string axisBoundsError;
+                if (!validateAxisStepBounds(projectorIni, out axisBoundsError))
+                {
+                    configurationErrors.Add(
+                        projector.CustomName + " ha limiti axis non validi: " + axisBoundsError);
+                    continue;
+                }
+
                 candidates.Add(new ProjectorCandidate
                 {
                     Name = printerName,
@@ -195,6 +203,49 @@ namespace IngameScript
             }
 
             return activePrinters;
+        }
+
+        static bool validateAxisStepBounds(MyIni ini, out string error)
+        {
+            error = null;
+            if (ini.Get("Printer", "type").ToString() == "rotor")
+            {
+                return true;
+            }
+
+            string[] minKeys = new string[] { "minXStep", "minYStep" };
+            string[] maxKeys = new string[] { "maxXStep", "maxYStep" };
+            for (int axisIndex = 0; axisIndex < minKeys.Length; axisIndex++)
+            {
+                int minStep = 0;
+                int maxStep = 0;
+                bool hasMinStep = ini.ContainsKey("Printer", minKeys[axisIndex]);
+                bool hasMaxStep = ini.ContainsKey("Printer", maxKeys[axisIndex]);
+
+                if (hasMinStep
+                    && (!int.TryParse(ini.Get("Printer", minKeys[axisIndex]).ToString(), out minStep)
+                        || minStep < 0))
+                {
+                    error = minKeys[axisIndex] + " deve essere un intero non negativo.";
+                    return false;
+                }
+
+                if (hasMaxStep
+                    && (!int.TryParse(ini.Get("Printer", maxKeys[axisIndex]).ToString(), out maxStep)
+                        || maxStep < 0))
+                {
+                    error = maxKeys[axisIndex] + " deve essere un intero non negativo.";
+                    return false;
+                }
+
+                if (hasMinStep && hasMaxStep && minStep > maxStep)
+                {
+                    error = minKeys[axisIndex] + " non può superare " + maxKeys[axisIndex] + ".";
+                    return false;
+                }
+            }
+
+            return true;
         }
     }
 }

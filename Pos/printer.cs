@@ -44,9 +44,9 @@ namespace IngameScript
             public TimeSpan WaitElapsed;
             public bool HasRemainingSnapshot;
             public bool SkipWaitElapsedOnce;
-            public int[] currentStep = new int[]{0,0,0};
+            public int[] currentStep = new int[] { 0, 0, 0 };
             private int totalBlueprintBlocks = 0;
-            private int[] maxStep = new int[]{0,0,0};
+            private int[] maxStep = new int[] { 0, 0, 0 };
             private float step = 0;
             public List<IMyShipWelder> welders = new List<IMyShipWelder>();
             public List<IMyLightingBlock> lights = new List<IMyLightingBlock>();
@@ -58,6 +58,11 @@ namespace IngameScript
             public float[] gap = new float[3] { 0f, 0f, 0f };
             public typePrinter type = typePrinter.axis;
             private List<Vector2> axisSpiralPath = new List<Vector2>();
+            private int? minXStep;
+            private int? maxXStep;
+            private int? minYStep;
+            private int? maxYStep;
+            private HashSet<string> axisBoundClampWarnings = new HashSet<string>();
 
             /**
              * Creates a printer monitor and loads its step and mechanical type
@@ -69,26 +74,7 @@ namespace IngameScript
             {
                 this.Name = name;
                 this.Projector = projector;
-                MyIni ini = getINI(projector);
-
-                this.step = ini == null ? 2.5f : ini.Get("Printer", "step").ToSingle();
-                this.type = ini != null
-                    && ini.Get("Printer", "type").ToString() == "rotor"
-                    ? typePrinter.rotor
-                    : typePrinter.axis;
-                if (this.step <= 0) this.step = 2.5f;
-                if (ini != null)
-                {
-                    string[] axe = new String[] { "x", "y", "z" };
-                    for (int i = 0; i < axe.Length; i++)
-                    {
-                        float gap = ini.Get("Printer", "gap" + axe[i]).ToSingle(-1f);
-                        if (gap > 0) this.gap[i] = gap;
-                    }
-
-                }
-
-
+                refreshConfiguration();
             }
 
             /**
@@ -98,6 +84,13 @@ namespace IngameScript
              */
             public void start()
             {
+                if (!refreshConfiguration())
+                {
+                    this.State = state.error;
+                    this.welder(false);
+                    return;
+                }
+
                 this.State = state.start;
                 this.findPrinterObj();
                 this.beginPrinter();
@@ -126,6 +119,7 @@ namespace IngameScript
                         this.currentStep[2] = Math.Max(0, Math.Min(this.currentStep[2], this.maxStep[2]));
                     }
                 }
+
                 else //rotor
                 {
                     float z = this.currentStep[0] * this.step;
@@ -150,6 +144,72 @@ namespace IngameScript
                     else L.Error("rotorX not found");
                 }
             }
+
+            bool refreshConfiguration()
+            {
+                MyIni ini = getINI(this.Projector);
+                if (ini == null)
+                {
+                    return false;
+                }
+
+                string axisBoundsError;
+                if (!Program.validateAxisStepBounds(ini, out axisBoundsError))
+                {
+                    L.Error(Name + " ha limiti axis non validi: " + axisBoundsError);
+                    return false;
+                }
+
+                typePrinter configuredType = ini.Get("Printer", "type").ToString() == "rotor"
+                    ? typePrinter.rotor
+                    : typePrinter.axis;
+                float configuredStep = ini.Get("Printer", "step").ToSingle(2.5f);
+                if (configuredStep <= 0
+                    || float.IsNaN(configuredStep)
+                    || float.IsInfinity(configuredStep))
+                {
+                    configuredStep = 2.5f;
+                }
+
+                float[] configuredGaps = new float[3] { 0f, 0f, 0f };
+                string[] axe = new string[] { "x", "y", "z" };
+                for (int i = 0; i < axe.Length; i++)
+                {
+                    float configuredGap = ini.Get("Printer", "gap" + axe[i]).ToSingle(-1f);
+                    if (configuredGap > 0) configuredGaps[i] = configuredGap;
+                }
+
+                int? configuredMinXStep = getOptionalAxisStep(ini, "minXStep");
+                int? configuredMaxXStep = getOptionalAxisStep(ini, "maxXStep");
+                int? configuredMinYStep = getOptionalAxisStep(ini, "minYStep");
+                int? configuredMaxYStep = getOptionalAxisStep(ini, "maxYStep");
+                bool movementConfigurationChanged = this.type != configuredType
+                    || this.step != configuredStep
+                    || this.minXStep != configuredMinXStep
+                    || this.maxXStep != configuredMaxXStep
+                    || this.minYStep != configuredMinYStep
+                    || this.maxYStep != configuredMaxYStep;
+                for (int i = 0; i < this.gap.Length; i++)
+                {
+                    movementConfigurationChanged |= this.gap[i] != configuredGaps[i];
+                }
+
+                if (movementConfigurationChanged)
+                {
+                    this.currentStep = new int[] { 0, 0, 0 };
+                }
+
+                this.type = configuredType;
+                this.step = configuredStep;
+                this.gap = configuredGaps;
+                this.minXStep = configuredMinXStep;
+                this.maxXStep = configuredMaxXStep;
+                this.minYStep = configuredMinYStep;
+                this.maxYStep = configuredMaxYStep;
+                this.axisBoundClampWarnings.Clear();
+                return true;
+            }
+
             public void stop()
             {
                 // perchè?
@@ -162,7 +222,7 @@ namespace IngameScript
                 }*/
 
                 this.State = state.goHome;
-                this.currentStep = new int[]{0,0,0};
+                this.currentStep = new int[] { 0, 0, 0 };
                 this.welder(false);
                 this.sensors.ForEach(sensor => sensor.Enabled = false);
                 this.KnownBlocks.Clear();
@@ -247,23 +307,11 @@ namespace IngameScript
             {
                 bool b = false;
                 //*****************************progress bar
-                for(int i=0;i<3;i++)
-                L.Print("step["+i+"]: "+(this.type == typePrinter.axis ? this.maxStep[i]-this.currentStep[i] : this.currentStep[i]),"printer");
+                for (int i = 0; i < 3; i++)
+                    L.Print("step[" + i + "]: " + (this.type == typePrinter.axis ? this.maxStep[i] - this.currentStep[i] : this.currentStep[i]), "printer");
                 int total = 0, partial = 0;
-                //total = this.maxStep;
-                /*if (this.type == typePrinter.axis)
-                {
-
-                    partial = this.maxStep - this.currentStep;
-                    // t:p=100:x  x= p*100/t
 
 
-                }
-                else
-                {
-                    partial = this.currentStep;
-                }*/
-                
                 if (total > 0)
                 {
                     L.Print("advancement:" + (partial * 100 / total) + "%", "printer");
@@ -291,6 +339,8 @@ namespace IngameScript
                     this.pistonY?.off();
                     this.pistonZ?.off();
                     this.rotorX?.off();
+                    this.welder(false);
+                    this.currentStep[2] = (int)((this.pistonZ?.x ?? 0) / this.step);
                 }
                 if (this.State == state.goHome)
                 {
@@ -730,10 +780,22 @@ namespace IngameScript
             {
                 this.axisSpiralPath.Clear();
 
-                List<float> xPositions = getAxisPositions(this.pistonX?.MaxLimit ?? 0f);
-                List<float> yPositions = getAxisPositions(this.pistonY?.MaxLimit ?? 0f);
-                int centerX = getNearestPositionIndex(xPositions, (this.pistonX?.MaxLimit ?? 0f) / 2f);
-                int centerY = getNearestPositionIndex(yPositions, (this.pistonY?.MaxLimit ?? 0f) / 2f);
+                List<float> xPositions = getAxisPositions(
+                    this.pistonX?.MaxLimit ?? 0f,
+                    this.minXStep,
+                    this.maxXStep,
+                    "X");
+                List<float> yPositions = getAxisPositions(
+                    this.pistonY?.MaxLimit ?? 0f,
+                    this.minYStep,
+                    this.maxYStep,
+                    "Y");
+                int centerX = getNearestPositionIndex(
+                    xPositions,
+                    (xPositions[0] + xPositions[xPositions.Count - 1]) / 2f);
+                int centerY = getNearestPositionIndex(
+                    yPositions,
+                    (yPositions[0] + yPositions[yPositions.Count - 1]) / 2f);
                 int totalPositions = xPositions.Count * yPositions.Count;
                 HashSet<int> visitedPositions = new HashSet<int>();
                 int x = centerX;
@@ -785,22 +847,55 @@ namespace IngameScript
                 }
             }
 
-            List<float> getAxisPositions(float maxLimit)
+            List<float> getAxisPositions(
+                float maxLimit,
+                int? minStep,
+                int? maxStep,
+                string axisName)
             {
-                List<float> positions = new List<float>();
+                List<float> availablePositions = new List<float>();
                 maxLimit = Math.Max(0f, maxLimit);
                 int fullSteps = (int)Math.Floor(maxLimit / this.step);
                 for (int stepIndex = 0; stepIndex <= fullSteps; stepIndex++)
                 {
-                    positions.Add(Math.Min(maxLimit, stepIndex * this.step));
+                    availablePositions.Add(Math.Min(maxLimit, stepIndex * this.step));
                 }
 
-                if (positions[positions.Count - 1] < maxLimit)
+                if (availablePositions[availablePositions.Count - 1] < maxLimit)
                 {
-                    positions.Add(maxLimit);
+                    availablePositions.Add(maxLimit);
+                }
+
+                int maxReachableStep = availablePositions.Count - 1;
+                if ((minStep.HasValue && minStep.Value > maxReachableStep
+                    || maxStep.HasValue && maxStep.Value > maxReachableStep)
+                    && this.axisBoundClampWarnings.Add(axisName))
+                {
+                    L.Print(
+                        Name + ": limiti " + axisName
+                            + " oltre la corsa; uso i passi raggiungibili.",
+                        "printer");
+                }
+
+                int firstIndex = Math.Max(0, Math.Min(minStep ?? 0, maxReachableStep));
+                int lastIndex = Math.Max(0, Math.Min(maxStep ?? maxReachableStep, maxReachableStep));
+                List<float> positions = new List<float>();
+                for (int stepIndex = firstIndex; stepIndex <= lastIndex; stepIndex++)
+                {
+                    positions.Add(availablePositions[stepIndex]);
                 }
 
                 return positions;
+            }
+
+            int? getOptionalAxisStep(MyIni ini, string key)
+            {
+                if (!ini.ContainsKey("Printer", key))
+                {
+                    return null;
+                }
+
+                return ini.Get("Printer", key).ToInt32(0);
             }
 
             int getNearestPositionIndex(List<float> positions, float target)

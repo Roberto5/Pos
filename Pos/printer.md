@@ -17,6 +17,10 @@ Il proiettore deve contenere nei Custom Data una sezione INI valida:
 name=Stampante1
 step=2.5
 type=axis
+minXStep=2
+maxXStep=12
+minYStep=1
+maxYStep=8
 ```
 
 | Chiave | Tipo | Predefinito | Descrizione |
@@ -24,9 +28,25 @@ type=axis
 | `name` | Testo | Nessuno | Nome univoco della stampante. È valido solo se non vuoto e non contiene `[`, `]`, `=`, CR o LF. |
 | `step` | Float | `2.5` | Spostamento fra una posizione di costruzione e la successiva, in metri. |
 | `type` | Testo | `axis` | Modalità `axis` oppure `rotor`. |
+| `minXStep`, `maxXStep` | Intero non negativo | `0`, corsa completa | Primo e ultimo passo X inclusi nella scansione axis. |
+| `minYStep`, `maxYStep` | Intero non negativo | `0`, corsa completa | Primo e ultimo passo Y inclusi nella scansione axis. |
 
 Se `step` è mancante o minore o uguale a zero, il costruttore usa `2.5`.
 Qualsiasi valore diverso da `rotor` viene interpretato come modalità `axis`.
+
+I limiti XY sono opzionali e si applicano solo a `axis`. Ogni valore indica
+un numero di incrementi `step` a partire dal pistone completamente rientrato
+(passo `0`); i target risultanti sono limitati alla corsa fisica del pistone.
+Se manca un limite minimo, vale `0`; se manca un limite massimo, viene usata
+l'intera corsa, incluso il punto terminale anche quando non è un multiplo esatto
+di `step`. Se un limite minimo supera quello massimo, oppure un valore non è
+un intero non negativo, la configurazione del proiettore viene rifiutata e
+segnalata. I limiti sopra la corsa disponibile vengono limitati ai passi
+raggiungibili. Le correzioni `gapx` e `gapy` continuano ad applicarsi ai target.
+
+Il Programmable Block non può ricavare le dimensioni o le coordinate X/Y dei
+blocchi proiettati: questi limiti vanno misurati e configurati manualmente
+rispetto alla corsa dei pistoni, non sono una lettura automatica del blueprint.
 
 Il nome deve essere univoco fra i proiettori configurati e ogni stampante deve
 usare una griglia distinta. Questi controlli sono effettuati dal programma
@@ -62,20 +82,21 @@ I sensori vengono attivati all'avvio e disattivati da `stop()`.
 PrinterMonitor printer = new PrinterMonitor("Stampante1", projector);
 ```
 
-Il costruttore riceve il nome e il proiettore, legge `step` e `type` dai Custom
-Data del proiettore e inizializza il wrapper delle coordinate. La velocità
-predefinita degli attuatori è `0.5`.
+Il costruttore riceve il nome e il proiettore e carica la configurazione
+iniziale dai Custom Data. La velocità predefinita degli attuatori è `0.5`.
 
 ### Metodo `start()`
 
 Avvia o riprende la stampante:
 
-1. imposta lo stato a `state.start`;
-2. cerca nuovamente blocchi e attuatori;
-3. inizializza il monitoraggio dei blocchi presenti;
-4. abilita saldatrici e luci;
-5. abilita i sensori;
-6. inizializza o riprende `currentStep`.
+1. rilegge i parametri `[Printer]` dai Custom Data del proiettore (`step`,
+   `type`, gap e limiti XY);
+2. imposta lo stato a `state.start`;
+3. cerca nuovamente blocchi e attuatori;
+4. inizializza il monitoraggio dei blocchi presenti;
+5. abilita saldatrici e luci;
+6. abilita i sensori;
+7. inizializza o riprende `currentStep`.
 
 In modalità `axis`, al primo avvio porta Z al piano più alto raggiungibile con
 incrementi di `step` e avvia la scansione XY dal centro. In modalità `rotor`,
@@ -83,7 +104,11 @@ porta Z alla posizione corrispondente allo step corrente, ritrae Y, avvia il
 rotore X e segnala l'errore se Z, Y o rotorX non sono stati trovati.
 
 Il valore `currentStep` già assegnato o ripristinato viene preservato da
-`start()`.
+`start()` se i parametri di movimento non sono cambiati. Se cambia `step`,
+`type`, un gap o un limite XY, il cursore viene azzerato per non riprendere da
+una posizione calcolata con la configurazione precedente. Le modifiche ai
+Custom Data hanno effetto al successivo comando `start`, senza ricompilare lo
+script.
 
 ### Metodo `pause()`
 
@@ -119,11 +144,12 @@ In modalità `axis` chiede a tutti i pistoni di raggiungere zero. In modalità
 ### Modalità `axis`
 
 Quando lo stato è `start`, il piano XY viene percorso con una spirale quadrata
-discreta, in senso orario, a partire dalla posizione raggiungibile più vicina
-al centro (`MaxLimitX / 2`, `MaxLimitY / 2`). Le coordinate di ciascun asse
-avanzano di `step`; il limite massimo viene incluso anche se non è un multiplo
-esatto dello step. La sequenza della spirale è +X, -Y, -X, +Y, con lati
-progressivamente più lunghi, e copre ogni posizione della griglia una volta.
+discreta, in senso orario, a partire dal centro dei limiti configurati (o dal
+centro della corsa completa se i limiti non sono specificati). Le coordinate
+di ciascun asse avanzano di `step`; la corsa completa include anche il limite
+massimo quando non è un multiplo esatto dello step. La sequenza della spirale è
++X, -Y, -X, +Y, con lati progressivamente più lunghi, e copre ogni posizione
+dell'area selezionata una volta.
 
 ```text
 currentStep[0] = indice della posizione nella spirale XY (base 1)
