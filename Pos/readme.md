@@ -19,6 +19,11 @@ Il nome deve essere univoco, non contenere parentesi quadre, `=` o ritorni a cap
 - `start <nome>` avvia il monitoraggio della stampante.
 - `pause <nome>` mette in pausa il monitoraggio.
 - `stop <nome>` arresta il monitoraggio.
+- `nextz <nome>` seleziona il piano Z successivo di una stampante `axis`.
+- `prevz <nome>` seleziona il piano Z precedente di una stampante `axis`.
+
+I comandi Z spostano il piano di uno `step`, ripartono dal centro XY e restano
+entro i limiti del pistone Z.
 
 Lo stato è salvato separatamente per nome in `Storage`. Uno stato `start` viene serializzato come `pause`, così il programma non riparte automaticamente dopo un riavvio.
 

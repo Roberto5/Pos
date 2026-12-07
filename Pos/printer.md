@@ -77,10 +77,10 @@ Avvia o riprende la stampante:
 5. abilita i sensori;
 6. inizializza o riprende `currentStep`.
 
-In modalità `axis`, il primo avvio richiama `extend()` sui pistoni X, Y e Z
-senza attendere il completamento. In modalità `rotor`, porta Z alla posizione
-corrispondente allo step corrente, ritrae Y, avvia il rotore X e segnala l'errore
-se Z,Y o rotorX non sono stati trovati.
+In modalità `axis`, al primo avvio porta Z al piano più alto raggiungibile con
+incrementi di `step` e avvia la scansione XY dal centro. In modalità `rotor`,
+porta Z alla posizione corrispondente allo step corrente, ritrae Y, avvia il
+rotore X e segnala l'errore se Z, Y o rotorX non sono stati trovati.
 
 Il valore `currentStep` già assegnato o ripristinato viene preservato da
 `start()`.
@@ -118,19 +118,32 @@ In modalità `axis` chiede a tutti i pistoni di raggiungere zero. In modalità
 
 ### Modalità `axis`
 
-Quando lo stato è `start`, il metodo trasforma `currentStep` in coordinate
-X/Y/Z:
+Quando lo stato è `start`, il piano XY viene percorso con una spirale quadrata
+discreta, in senso orario, a partire dalla posizione raggiungibile più vicina
+al centro (`MaxLimitX / 2`, `MaxLimitY / 2`). Le coordinate di ciascun asse
+avanzano di `step`; il limite massimo viene incluso anche se non è un multiplo
+esatto dello step. La sequenza della spirale è +X, -Y, -X, +Y, con lati
+progressivamente più lunghi, e copre ogni posizione della griglia una volta.
 
 ```text
-step = x + y * maxX + z * maxX * maxY
-x = step % maxX
-y = (step / maxX) % maxY
-z = step / (maxX * maxY)
+currentStep[0] = indice della posizione nella spirale XY (base 1)
+currentStep[1] = riservato
+currentStep[2] = indice del piano Z, da 0 al massimo raggiungibile
 ```
 
-Dove `maxX` e `maxY` sono i valori `MaxLimit` dei rispettivi pistoni e i valori
-vengono convertiti in metri moltiplicandoli per `step`. Quando X, Y e Z risultano
-al target e `currentStep > 0`, il contatore viene decrementato.
+Una volta raggiunta ogni posizione, il cursore avanza alla successiva. Dopo
+l'ultimo punto XY, Z scende di uno `step` e la scansione riparte dal centro;
+questa sequenza prosegue fino al piano Z zero. Sul piano zero la stampante
+rimane all'ultimo punto della spirale. Lo stato `stop`, invece, riporta tutti
+i pistoni axis a zero prima di passare a `stop`.
+
+I comandi `nextz <nome>` e `prevz <nome>` selezionano rispettivamente il piano
+successivo o precedente di uno `step` e azzerano il cursore XY, così la scansione
+riparte dal centro del piano selezionato. I comandi sono disponibili solo in
+modalità `axis`; agli estremi il piano resta limitato all'intervallo
+`0..MaxLimitZ` (arrotondato allo step raggiungibile). Se la stampante è in
+`start`, il nuovo target viene applicato dal ciclo di controllo; negli altri
+stati resta selezionato per la successiva ripresa.
 
 Quando lo stato è `goHome`, il metodo porta Z, Y e X a zero. Dopo il
 completamento dei tre movimenti lo stato passa a `stop`.
@@ -260,7 +273,7 @@ disabilitate dal metodo attuale.
 | `WaitElapsed` | `TimeSpan` | Tempo accumulato nello stato `waitForWelding`. |
 | `HasRemainingSnapshot` | `bool` | Indica se esiste già uno snapshot dei conteggi residui. |
 | `SkipWaitElapsedOnce` | `bool` | Salta il primo accumulo di attesa dopo il passaggio a `waitForWelding`. |
-| `currentStep` | `int[]` | Passi correnti degli assi X, Y e Z; in modalità `rotor` usa l'indice 0 per Z. |
+| `currentStep` | `int[]` | In modalità `axis`, indice 0 = cursore spirale XY (base 1), indice 1 riservato, indice 2 = piano Z; in modalità `rotor`, indice 0 = passo Z. |
 | `welders` | `List<IMyShipWelder>` | Saldatrici controllate dalla stampante. |
 | `lights` | `List<IMyLightingBlock>` | Luci controllate dalla stampante. |
 | `sensors` | `List<IMySensorBlock>` | Sensori associati alla stampante. |
@@ -275,9 +288,9 @@ Il programma esterno salva per ogni stampante una sezione:
 ```ini
 [Printer:<nome>]
 StateOfPrinter=<stato>
-Step0=<passo X o Z>
-Step1=<passo Y>
-Step2=<passo Z>
+Step0=<cursore XY axis o passo Z rotor>
+Step1=<riservato>
+Step2=<piano Z axis>
 ```
 
 Lo stato `start` viene salvato come `pause`, evitando il riavvio automatico

@@ -57,6 +57,7 @@ namespace IngameScript
             public Rotor rotorX;
             public float[] gap = new float[3] { 0f, 0f, 0f };
             public typePrinter type = typePrinter.axis;
+            private List<Vector2> axisSpiralPath = new List<Vector2>();
 
             /**
              * Creates a printer monitor and loads its step and mechanical type
@@ -107,18 +108,22 @@ namespace IngameScript
                 //do something
                 if (this.type == typePrinter.axis)
                 {
-                    bool firstTime=true;
-                    for (int i=0;firstTime&&i<this.currentStep.Length;i++)
-                        firstTime=this.currentStep[i]==0;
-                    if (firstTime) //first time
+                    buildAxisSpiralPath();
+                    this.maxStep[0] = this.axisSpiralPath.Count;
+                    this.maxStep[1] = 0;
+                    this.maxStep[2] = getMaximumZStep();
+
+                    if (this.currentStep[0] <= 0)
                     {
-                        this.currentStep[0]= (int)(this.pistonX?.MaxLimit ?? 0 / this.step);
-                        this.currentStep[1]= (int)(this.pistonY?.MaxLimit ?? 0 / this.step);
-                        this.currentStep[2]= (int)(this.pistonZ?.MaxLimit ?? 0 / this.step);
-                        this.pistonX?.go(this.pistonX.MaxLimit - this.gap[0]);
-                        this.pistonY?.go(this.pistonX.MaxLimit - this.gap[1]);
-                        this.pistonZ?.go(this.pistonX.MaxLimit - this.gap[2]);
-                        this.maxStep = this.currentStep;
+                        this.currentStep[0] = 1;
+                        this.currentStep[1] = 0;
+                        this.currentStep[2] = this.maxStep[2];
+                    }
+                    else
+                    {
+                        this.currentStep[0] = Math.Min(this.currentStep[0], this.axisSpiralPath.Count);
+                        this.currentStep[1] = 0;
+                        this.currentStep[2] = Math.Max(0, Math.Min(this.currentStep[2], this.maxStep[2]));
                     }
                 }
                 else //rotor
@@ -147,6 +152,15 @@ namespace IngameScript
             }
             public void stop()
             {
+                // perchè?
+                /*if (this.type == typePrinter.axis
+                    && this.pistonX == null
+                    && this.pistonY == null
+                    && this.pistonZ == null)
+                {
+                    this.findPrinterObj();
+                }*/
+
                 this.State = state.goHome;
                 this.currentStep = new int[]{0,0,0};
                 this.welder(false);
@@ -181,6 +195,51 @@ namespace IngameScript
                 this.pistonZ?.off();
                 this.rotorX?.off();
             }
+
+            public bool changeZPlane(int direction)
+            {
+                if (this.type != typePrinter.axis)
+                {
+                    L.Error("I comandi nextz e prevz sono disponibili solo per stampanti axis.");
+                    return false;
+                }
+
+                if (this.pistonZ == null)
+                {
+                    this.findPrinterObj();
+                }
+
+                if (this.pistonZ == null)
+                {
+                    L.Error(Name + ": pistone Z non trovato.");
+                    return false;
+                }
+
+                if (this.axisSpiralPath.Count == 0)
+                {
+                    buildAxisSpiralPath();
+                }
+
+                this.maxStep[0] = this.axisSpiralPath.Count;
+                this.maxStep[1] = 0;
+                int maxZ = getMaximumZStep();
+                this.maxStep[2] = maxZ;
+                int currentZ = Math.Max(0, Math.Min(this.currentStep[2], maxZ));
+                this.currentStep[2] = currentZ;
+                int nextZ = Math.Max(0, Math.Min(currentZ + direction, maxZ));
+                if (nextZ == currentZ)
+                {
+                    L.Print(Name + ": piano Z già al limite " + currentZ + ".", "printer");
+                    return false;
+                }
+
+                this.currentStep[0] = 1;
+                this.currentStep[1] = 0;
+                this.currentStep[2] = nextZ;
+                L.Print(Name + ": piano Z " + nextZ + "/" + maxZ + ".", "printer");
+                return true;
+            }
+
             /**
             * controlla il movimento
             */
@@ -256,32 +315,29 @@ namespace IngameScript
                 {
                     if (this.type == typePrinter.axis)
                     {
-                        /*step = x + y * maxx + z * maxx * maxy
-                            int x = step % maxx;
-                            int y = (step / maxx) % maxy;
-                            int z = step / (maxx * maxy);
-                        */
-                        Piston[] pistons= new Piston[3] {this.pistonX,this.pistonY,this.pistonZ};
-                        b=true;
-                        for(int i=0;i<pistons.Length;i++)
+                        if (this.axisSpiralPath.Count == 0)
                         {
-                            b=b&& (pistons[i]?.go(this.currentStep[i] * this.step - this.gap[0]) ?? true);
+                            buildAxisSpiralPath();
                         }
+
+                        int pathIndex = Math.Max(0, Math.Min(this.currentStep[0] - 1, this.axisSpiralPath.Count - 1));
+                        Vector2 target = this.axisSpiralPath[pathIndex];
+                        float targetZ = this.currentStep[2] * this.step - this.gap[2];
+                        bool xReached = this.pistonX?.go(target.X - this.gap[0]) ?? true;
+                        bool yReached = this.pistonY?.go(target.Y - this.gap[1]) ?? true;
+                        bool zReached = this.pistonZ?.go(targetZ) ?? true;
+                        b = xReached && yReached && zReached;
+
                         if (b)
                         {
-                            b=true;
-                            for (int i=0;i<this.currentStep.Length&&b;i++)
-                                b=b&&(this.currentStep[i]>0);
-                            if (b)
+                            if (pathIndex + 1 < this.axisSpiralPath.Count)
                             {
-                                b=true;
-                                for (int i=0;i<this.currentStep.Length&&b;i++)
-                                {
-                                    this.currentStep[i]--;
-                                    if (this.currentStep[i]<0) this.currentStep[i]=0;
-                                    else b=false;
-                                }
-
+                                this.currentStep[0] = pathIndex + 2;
+                            }
+                            else if (this.currentStep[2] > 0)
+                            {
+                                this.currentStep[0] = 1;
+                                this.currentStep[2]--;
                             }
                         }
                     }
@@ -658,6 +714,110 @@ namespace IngameScript
                 Dictionary<string, int> missingComponents = new Dictionary<string, int>();
                 block.GetMissingComponents(missingComponents);
                 return missingComponents.Count > 0 || !block.IsFullIntegrity;
+            }
+
+            int getMaximumZStep()
+            {
+                if (this.pistonZ == null || this.step <= 0)
+                {
+                    return 0;
+                }
+
+                return (int)Math.Floor(this.pistonZ.MaxLimit / this.step);
+            }
+
+            void buildAxisSpiralPath()
+            {
+                this.axisSpiralPath.Clear();
+
+                List<float> xPositions = getAxisPositions(this.pistonX?.MaxLimit ?? 0f);
+                List<float> yPositions = getAxisPositions(this.pistonY?.MaxLimit ?? 0f);
+                int centerX = getNearestPositionIndex(xPositions, (this.pistonX?.MaxLimit ?? 0f) / 2f);
+                int centerY = getNearestPositionIndex(yPositions, (this.pistonY?.MaxLimit ?? 0f) / 2f);
+                int totalPositions = xPositions.Count * yPositions.Count;
+                HashSet<int> visitedPositions = new HashSet<int>();
+                int x = centerX;
+                int y = centerY;
+                addAxisSpiralPosition(x, y, xPositions, yPositions, visitedPositions);
+
+                int[] directionX = new int[] { 1, 0, -1, 0 };
+                int[] directionY = new int[] { 0, -1, 0, 1 };
+                int legLength = 1;
+                while (this.axisSpiralPath.Count < totalPositions)
+                {
+                    for (int direction = 0; direction < directionX.Length; direction++)
+                    {
+                        for (int movement = 0; movement < legLength; movement++)
+                        {
+                            x += directionX[direction];
+                            y += directionY[direction];
+                            addAxisSpiralPosition(x, y, xPositions, yPositions, visitedPositions);
+                            if (this.axisSpiralPath.Count == totalPositions)
+                            {
+                                return;
+                            }
+                        }
+
+                        if (direction % 2 == 1)
+                        {
+                            legLength++;
+                        }
+                    }
+                }
+            }
+
+            void addAxisSpiralPosition(
+                int x,
+                int y,
+                List<float> xPositions,
+                List<float> yPositions,
+                HashSet<int> visitedPositions)
+            {
+                if (x < 0 || x >= xPositions.Count || y < 0 || y >= yPositions.Count)
+                {
+                    return;
+                }
+
+                int positionKey = y * xPositions.Count + x;
+                if (visitedPositions.Add(positionKey))
+                {
+                    this.axisSpiralPath.Add(new Vector2(xPositions[x], yPositions[y]));
+                }
+            }
+
+            List<float> getAxisPositions(float maxLimit)
+            {
+                List<float> positions = new List<float>();
+                maxLimit = Math.Max(0f, maxLimit);
+                int fullSteps = (int)Math.Floor(maxLimit / this.step);
+                for (int stepIndex = 0; stepIndex <= fullSteps; stepIndex++)
+                {
+                    positions.Add(Math.Min(maxLimit, stepIndex * this.step));
+                }
+
+                if (positions[positions.Count - 1] < maxLimit)
+                {
+                    positions.Add(maxLimit);
+                }
+
+                return positions;
+            }
+
+            int getNearestPositionIndex(List<float> positions, float target)
+            {
+                int nearestIndex = 0;
+                float nearestDistance = Math.Abs(positions[0] - target);
+                for (int positionIndex = 1; positionIndex < positions.Count; positionIndex++)
+                {
+                    float distance = Math.Abs(positions[positionIndex] - target);
+                    if (distance < nearestDistance)
+                    {
+                        nearestIndex = positionIndex;
+                        nearestDistance = distance;
+                    }
+                }
+
+                return nearestIndex;
             }
         }
     }

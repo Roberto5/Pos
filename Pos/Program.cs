@@ -258,7 +258,7 @@ namespace IngameScript
             int separatorIndex = argument.IndexOf(' ');
             if (separatorIndex < 0)
             {
-                L.Error("Usa: start <nome>, pause <nome> oppure stop <nome>.");
+                L.Error("Usa: start <nome>, pause <nome>, stop <nome>, collision <nome>, nextz <nome> oppure prevz <nome>.");
                 return;
             }
 
@@ -269,7 +269,9 @@ namespace IngameScript
                 "start",
                 "pause",
                 "stop",
-                "collision"
+                "collision",
+                "nextz",
+                "prevz"
             };
             if (avaibleCommand.Contains(command) == false)
             {
@@ -310,6 +312,12 @@ namespace IngameScript
                 case "collision":
                    printer.State=state.error;
                     printer.control();
+                    break;
+                case "nextz":
+                    printer.changeZPlane(1);
+                    break;
+                case "prevz":
+                    printer.changeZPlane(-1);
                     break;
             }
         }
