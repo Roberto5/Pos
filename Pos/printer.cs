@@ -79,7 +79,7 @@ namespace IngameScript
                     string[] axe=new String[] {"x","y","z"};
                     for(int i=0;i<axe.Length;i++)
                     {
-                        float gap = ini.Get("Printer", "gap"+axe).ToSingle(-1f);
+                        float gap = ini.Get("Printer", "gap"+axe[i]).ToSingle(-1f);
                         if (gap>0) this.gap[i]=gap;
                     }
                     
