@@ -86,7 +86,7 @@ namespace IngameScript
                 this.beginPrinter();
 
                 this.welder(true);
-                this.light(true);
+                this.light();
                 this.sensors.ForEach(sensor => sensor.Enabled = true);
                 //do something
                 if (this.type == typePrinter.axis)
@@ -166,6 +166,13 @@ namespace IngameScript
             public void control()
             {
                 bool b = false;
+                if (this.State==state.error)
+                {
+                    this.pistonX?.off();
+                    this.pistonY?.off();
+                    this.pistonZ?.off();
+                    this.rotorX?.off();
+                }
                 if (this.State == state.goHome)
                 {
                     if (this.type == typePrinter.axis)
@@ -225,10 +232,42 @@ namespace IngameScript
                     this.pistonZ?.off();
                 }
             }
-            public void light(bool state)
+            public void light()
             {
-                //@todo gestire colori
-                this.lights.ForEach(light => light.Enabled = state);
+                Color color;
+                bool blink;
+                switch (this.State)
+                {
+                    case state.goHome:
+                        color = new Color(0, 255, 0);
+                        blink = true;
+                        break;
+                    case state.start:
+                    case state.waitForWelding:
+                        color = new Color(255, 255, 0);
+                        blink = true;
+                        break;
+                    case state.pause:
+                        color = new Color(0, 0, 255);
+                        blink = true;
+                        break;
+                    case state.error:
+                        color = new Color(255, 0, 0);
+                        blink = false;
+                        break;
+                    default:
+                        this.lights.ForEach(light => light.Enabled = false);
+                        return;
+                }
+
+                this.lights.ForEach(light =>
+                {
+                    light.Color = color;
+                    light.BlinkIntervalSeconds = blink ? 1f : 0f;
+                    light.BlinkLength = blink ? 0.3f : 0f;
+                    light.BlinkOffset = 0f;
+                    light.Enabled = true;
+                });
             }
 
             public void welder(bool state)
@@ -258,16 +297,6 @@ namespace IngameScript
                     if (block is IMyLightingBlock)
                     {
                         IMyLightingBlock light = block as IMyLightingBlock;
-                        //@todo considerare se inizializzare enabled
-                        //light.Enabled = false;
-                        light.Color = new Color(0, 180, 255); // RGB
-                        if (block is IMyInteriorLight)
-                        {
-                            light.BlinkIntervalSeconds = 1f;
-                        }
-                        else light.BlinkIntervalSeconds = 0f;
-                        light.BlinkLength = 0.3f;
-                        light.BlinkOffset = 0f;
                         lights.Add(light);
                     }
                     if (block is IMySensorBlock)
@@ -317,6 +346,12 @@ namespace IngameScript
                 */
             public void updateConstructionState(Program program)
             {
+                if (isProjectionComplete())
+                {
+                    stop();
+                    return;
+                }
+
                 bool wasWaiting = State == state.waitForWelding;
                 bool enteredWait = false;
                 List<IMyTerminalBlock> terminalBlocks = getGridTerminalBlocks(Projector.CubeGrid.EntityId);
@@ -514,6 +549,24 @@ namespace IngameScript
                 HasRemainingSnapshot = true;
 
                 return blueprintAdvanced;
+            }
+
+            bool isProjectionComplete()
+            {
+                if (!Projector.IsProjecting)
+                {
+                    return false;
+                }
+
+                foreach (var remainingBlock in Projector.RemainingBlocksPerType)
+                {
+                    if (remainingBlock.Value > 0)
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
             }
 
             bool isBlockIncomplete(IMySlimBlock block)

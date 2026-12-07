@@ -155,36 +155,37 @@ namespace IngameScript
 
                 }
                 printer.control();
-                bool thisPrinterIsActive=(printer.State == state.goHome) ||
+                bool thisPrinterIsActive = (printer.State == state.goHome) ||
                    (printer.State == state.pause) ||
-                   (printer.State==state.start)||
-                   (printer.State==state.waitForWelding);
-                printer.light(thisPrinterIsActive);
-                onePrinterIsActive=onePrinterIsActive || thisPrinterIsActive;
-                   
+                   (printer.State == state.start) ||
+                   (printer.State == state.waitForWelding) ||
+                   (printer.State == state.error);
+                printer.light();
+                onePrinterIsActive = onePrinterIsActive || thisPrinterIsActive;
+
                 L.Print(printer.Name + ": " + printer.State
                     + (blueprintAdvanced ? " (blueprint avanzato)" : ""), "printer");
                 printer.printLowStock();
             }
             if (!onePrinterIsActive) Runtime.UpdateFrequency = UpdateFrequency.None;
-            
+
             hasUnsupportedBlocks = unsupportedBlocks.Count > 0;
             for (int errorIndex = 0; errorIndex < configurationErrors.Count; errorIndex++)
             {
                 L.Error("Errore configurazione: " + configurationErrors[errorIndex]);
             }
-/*
-            L.Print("Cargo Items:", "printer");
-            for (int i = 0; i < cargoItems.Count; i++)
-            {
-                L.Print(cargoItems[i].ToString(), "printer");
-            }
-            L.Print("Requested Items:", "printer");
-            for (int i = 0; i < requestedItems.Count; i++)
-            {
-                L.Print(requestedItems[i].ToString(), "printer");
-            }*/
-            
+            /*
+                        L.Print("Cargo Items:", "printer");
+                        for (int i = 0; i < cargoItems.Count; i++)
+                        {
+                            L.Print(cargoItems[i].ToString(), "printer");
+                        }
+                        L.Print("Requested Items:", "printer");
+                        for (int i = 0; i < requestedItems.Count; i++)
+                        {
+                            L.Print(requestedItems[i].ToString(), "printer");
+                        }*/
+
 
             if (hasUnsupportedBlocks)
             {
@@ -234,7 +235,14 @@ namespace IngameScript
 
             string command = argument.Substring(0, separatorIndex).Trim().ToLowerInvariant();
             string printerName = argument.Substring(separatorIndex + 1).Trim();
-            if (command != "start" && command != "pause" && command != "stop")
+            List<string> avaibleCommand = new List<string>()
+            {
+                "start",
+                "pause",
+                "stop",
+                "collision"
+            };
+            if (avaibleCommand.Contains(command) == false)
             {
                 L.Error("Comando non riconosciuto: " + command);
                 return;
@@ -263,12 +271,15 @@ namespace IngameScript
                     printer.start();
                     break;
                 case "pause":
-                Runtime.UpdateFrequency = UpdateFrequency.Update100;
+                    Runtime.UpdateFrequency = UpdateFrequency.Update100;
                     printer.pause();
                     break;
                 case "stop":
-                Runtime.UpdateFrequency = UpdateFrequency.Update100;
+                    Runtime.UpdateFrequency = UpdateFrequency.Update100;
                     printer.stop();
+                    break;
+                case "collision":
+                    printer.pause();
                     break;
             }
         }

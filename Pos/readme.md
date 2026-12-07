@@ -24,7 +24,7 @@ Lo stato è salvato separatamente per nome in `Storage`. Uno stato `start` viene
 
 ## Rilevamento e attesa
 
-Il programma confronta gli snapshot di `RemainingBlocksPerType` per segnalare l'avanzamento del blueprint. `requestedItems` somma i componenti richiesti da tutte le proiezioni attive configurate. Per rilevare un blocco in costruzione confronta invece gli elementi fisici rilevabili sulla griglia del proiettore; se appare un nuovo blocco incompleto, passa a `waitForWelding`. Dopo 5 secondi controlla i blocchi monitorati con `GetMissingComponents()` e `IsFullIntegrity`; ripete l'attesa se uno è ancora incompleto e torna a `start` quando tutti sono completi.
+Il programma confronta gli snapshot di `RemainingBlocksPerType` per segnalare l'avanzamento del blueprint. `requestedItems` somma i componenti richiesti da tutte le proiezioni attive configurate. Quando una proiezione attiva non ha più blocchi residui, la stampante passa a `goHome` e rientra in posizione iniziale; al termine del movimento passa a `stop`. Per rilevare un blocco in costruzione confronta invece gli elementi fisici rilevabili sulla griglia del proiettore; se appare un nuovo blocco incompleto, passa a `waitForWelding`. Dopo 5 secondi controlla i blocchi monitorati con `GetMissingComponents()` e `IsFullIntegrity`; ripete l'attesa se uno è ancora incompleto e torna a `start` quando tutti sono completi.
 
 Il Programmable Block non espone un'enumerazione generale di tutti gli `IMySlimBlock` della griglia. La scansione fisica usa perciò i blocchi terminali accessibili al terminal system e può non rilevare blocchi non terminali, per esempio blocchi armor. Il confronto del proiettore segnala i conteggi completati, ma non fornisce la posizione del blocco in costruzione.
 
@@ -47,6 +47,6 @@ int z = step / (maxx * maxy);
 l'asse y è automatizzato con un sensore mentre l'asse z definisce lo step.
 
 # todo
-- auto stop alla fine della stampa
+- collaudo auto stop alla fine della stampa
 - utilizzo sensore nel tipo axis per evitare collisioni della saldatrice, ed utilizzo stato error
 - collaudo printer tipo axis

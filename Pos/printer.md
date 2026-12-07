@@ -104,7 +104,7 @@ In modalità `axis` chiede a tutti i pistoni di raggiungere zero. In modalità
 `PrinterMonitor.State` usa l'enum `state` definito in `Program`:
 
 | Stato | Significato | luci |
-| --- | --- |
+| --- | --- | --- |
 | `stop` | Stampante fermata e, in modalità `axis`, eventualmente già rientrata in posizione zero. | Niente |
 | `goHome` | Movimento verso la posizione iniziale. | lampeggianti verdi |
 | `start` | Stato operativo: controllo della posizione e monitoraggio della costruzione. | lampeggianti gialle |
