@@ -350,7 +350,8 @@ della stampante dopo il reload dello script. Stato e passi vengono caricati
 quando il monitor della stampante viene creato. `stop`, `pause`, `goHome`,
 `waitForWelding` e gli altri stati vengono ripristinati secondo il valore
 salvato se viene riconosciuto dall'enum; i passi non presenti o non validi
-vengono inizializzati a zero.
+vengono inizializzati a zero. Alla creazione il monitor ritrova anche i blocchi
+controllati, così le luci vengono aggiornate in base allo stato ripristinato.
 
 ## Avvertenze operative
 

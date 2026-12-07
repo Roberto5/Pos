@@ -271,6 +271,7 @@ namespace IngameScript
             public void pause()
             {
                 this.State = state.pause;
+                this.light();
                 //mettiamo in pausa la saldatrice durante la pausa?
                 //this.welder(false);
                 //stop piston or motor
@@ -329,6 +330,7 @@ namespace IngameScript
             */
             public void control()
             {
+                this.light();
                 bool b = false;
                 //*****************************progress bar
                 for (int i = 0; i < 3; i++)

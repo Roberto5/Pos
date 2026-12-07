@@ -70,7 +70,7 @@ namespace IngameScript
             }
             legacyStateString = ini.Get("Printer", "StateOfPrinter").ToString();
 
-
+            Runtime.UpdateFrequency=UpdateFrequency.Once;
         }
         static System.Action<String> mEcho;  // A pointer to the Echo method
         static IMyGridTerminalSystem MyGTS;  // A pointer to the grid terminal system
@@ -172,7 +172,7 @@ namespace IngameScript
                 printer.printLowStock();
             }
             if (!onePrinterIsActive) Runtime.UpdateFrequency = UpdateFrequency.None;
-
+            else Runtime.UpdateFrequency=UpdateFrequency.Update10;
             hasUnsupportedBlocks = unsupportedBlocks.Count > 0;
             for (int errorIndex = 0; errorIndex < configurationErrors.Count; errorIndex++)
             {

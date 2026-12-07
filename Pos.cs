@@ -42,9 +42,10 @@ const int A=10;const float B=0.5f,C=3f,D=1f;
     public Program(){E=Echo;F=GridTerminalSystem;G.H=true;G.I=true;J.K=20;N.O=true;List<IMyTerminalBlock>P=new List<
 IMyTerminalBlock>();F.GetBlocksOfType(P,Q=>Q.CustomName.IndexOf("[Pos]",StringComparison.OrdinalIgnoreCase)>=0);R=new G(P);if(!string.
 IsNullOrEmpty(Storage)){MyIniParseResult S;if(!T.TryParse(Storage,out S)){R.U("Unable to parse Storage: "+S.ToString());Storage="";
-return;}}W=T.Get("Printer","StateOfPrinter").ToString();}static System.Action<String>E;static IMyGridTerminalSystem F;List<Z>c
-=new List<Z>(),d=new List<Z>();List<string>e=new List<string>();bool f,g;static G R;Dictionary<string,h>k=new Dictionary<
-string,h>(StringComparer.OrdinalIgnoreCase);MyIni T=new MyIni();string W="";TimeSpan l;public void
+return;}}W=T.Get("Printer","StateOfPrinter").ToString();Runtime.UpdateFrequency=UpdateFrequency.Once;}static System.Action<
+String>E;static IMyGridTerminalSystem F;List<Z>c=new List<Z>(),d=new List<Z>();List<string>e=new List<string>();bool f,g;
+static G R;Dictionary<string,h>k=new Dictionary<string,h>(StringComparer.OrdinalIgnoreCase);MyIni T=new MyIni();string W="";
+TimeSpan l;public void
  Save
 (){if(!string.IsNullOrEmpty(Storage)){MyIniParseResult S;if(!T.TryParse(Storage,out S)){R.U("Unable to parse Storage: '"+
 S.ToString()+"'"+Storage);Storage="";return;}}foreach(h m in k.Values){state o=m.n==state.start?state.pause:m.n;T.Set(q(m
@@ -57,147 +58,148 @@ Dictionary<MyItemType,MyFixedPoint>();for(int Æ=0;Æ<c.Count;Æ++){Å[c[Æ].Ç]
 );SortedDictionary<string,MyFixedPoint>Î=Ì(m.Í);m.Ï(Î,Å,(MyFixedPoint)m.Ð);if(m.n==state.start||m.n==state.waitForWelding
 ){m.Ñ(this);}m.Ò();bool Ó=(m.n==state.goHome)||(m.n==state.pause)||(m.n==state.start)||(m.n==state.waitForWelding)||(m.n
 ==state.error);m.Ô();Ä=Ä||Ó;R.Õ(m.s+": "+m.n+(Ë?" (blueprint avanzato)":""),"printer");m.Ö();}if(!Ä)Runtime.
-UpdateFrequency=UpdateFrequency.None;f=e.Count>0;for(int Ø=0;Ø<À.Count;Ø++){R.U("Errore configurazione: "+À[Ø]);}if(f){R.Õ(
-"Unsupported blocks:","printer");for(int u=0;u<e.Count;u++){R.Õ(e[u],"printer");}}R.Õ();R.Ù();}state Þ(string Ú,int Û){string Ü=T.Get(q(Ú),
-"StateOfPrinter").ToString();if(string.IsNullOrEmpty(Ü)&&Û==1){Ü=W;}state Ý;if(Enum.TryParse(Ü,true,out Ý)){return Ý;}if(!string.
-IsNullOrEmpty(Ü)){R.U("Unable to parse StateOfPrinter for '"+Ú+"': "+Ü);}return state.stop;}void ã(string Ú,int[]w){string ß=q(Ú);for
-(int à=0;à<w.Length;à++){string á=T.Get(ß,"Step"+à).ToString();if(string.IsNullOrEmpty(á)){w[à]=0;continue;}int â;if(int.
-TryParse(á,out â)&&â>=0){w[à]=â;}else{R.U("Unable to parse Step"+à+" for '"+Ú+"': "+á);w[à]=0;}}}void Ã(string ª,List<h>Â){if(
-string.IsNullOrWhiteSpace(ª)){return;}int ä=ª.IndexOf(' ');if(ä<0){R.U(
-"Usa: start <nome>, pause <nome>, stop <nome>, collision <nome>, nextz <nome> oppure prevz <nome>.");return;}string å=ª.Substring(0,ä).Trim().ToLowerInvariant();string Ú=ª.Substring(ä+1).Trim();List<string>æ=new List<
-string>(){"start","pause","stop","collision","nextz","prevz"};if(æ.Contains(å)==false){R.U("Comando non riconosciuto: "+å);
-return;}h m=null;for(int É=0;É<Â.Count;É++){if(string.Equals(Â[É].s,Ú,StringComparison.OrdinalIgnoreCase)){m=Â[É];break;}}if(m
-==null){R.U("Stampante non trovata o configurazione ambigua: "+Ú);return;}switch(å){case"start":Runtime.UpdateFrequency=
-UpdateFrequency.Update10;m.ç();break;case"pause":Runtime.UpdateFrequency=UpdateFrequency.Update100;m.è();break;case"stop":Runtime.
-UpdateFrequency=UpdateFrequency.Update100;m.é();break;case"collision":m.n=state.error;m.Ò();break;case"nextz":m.ê(1);break;case"prevz":
-m.ê(-1);break;}}string q(string Ú)=>"Printer:"+Ú;void º(){c.Clear();List<IMyTerminalBlock>ë=new List<IMyTerminalBlock>();
-F.GetBlocks(ë);for(int ì=0;ì<ë.Count;ì++){IMyTerminalBlock Q=ë[ì];int í=Q.InventoryCount;for(int î=0;î<í;î++){List<
-MyInventoryItem>ï=new List<MyInventoryItem>();Q.GetInventory(î).GetItems(ï);for(int ð=0;ð<ï.Count;ð++){MyInventoryItem ñ=ï[ð];if(ñ.Type
-.TypeId!="MyObjectBuilder_Component"){continue;}Z ò=null;for(int ó=0;ó<c.Count;ó++){if(c[ó].Ç.Equals(ñ.Type)){ò=c[ó];
-break;}}if(ò==null){c.Add(new Z(ñ.Type,ñ.Amount));}else{ò.È+=ñ.Amount;}}}}}class ô{public string s;public IMyProjector Í;}
-SortedDictionary<string,MyFixedPoint>Ì(IMyProjector õ){if(!õ.IsProjecting){return new SortedDictionary<string,MyFixedPoint>();}
-SortedDictionary<string,MyFixedPoint>Î=new SortedDictionary<string,MyFixedPoint>();foreach(var ö in õ.RemainingBlocksPerType){if(ö.Value
-<=0){continue;}string ø=ö.Key.ToString();int[]ù;if(!ú.û(ø,out ù)){e.Add(ø);continue;}for(int ü=0;ü<ù.Length;ü+=2){string þ
-=ú.ý(ù[ü]);MyFixedPoint ÿ=(MyFixedPoint)ù[ü+1]*ö.Value;if(Î.ContainsKey(þ)){Î[þ]+=ÿ;}else{Î.Add(þ,ÿ);}}}foreach(
-KeyValuePair<string,MyFixedPoint>Ā in Î){MyItemType ā=MyItemType.MakeComponent(Ā.Key);Z Ă=null;for(int Æ=0;Æ<d.Count;Æ++){if(d[Æ].Ç.
-Equals(ā)){Ă=d[Æ];break;}}if(Ă==null){d.Add(new Z(ā,Ā.Value));}else{Ă.È+=Ā.Value;}}f=e.Count>0;return Î;}List<h>Á(List<string>
-À){List<IMyProjector>ă=new List<IMyProjector>();F.GetBlocksOfType(ă);List<ô>Ą=new List<ô>();for(int ą=0;ą<ă.Count;ą++){
-IMyProjector õ=ă[ą];if(string.IsNullOrWhiteSpace(õ.CustomData)||õ.CustomData.IndexOf("[Printer]",StringComparison.OrdinalIgnoreCase)
-<0){continue;}MyIni Ć=new MyIni();MyIniParseResult ć;if(!Ć.TryParse(õ.CustomData,out ć)){À.Add(õ.CustomName+
-" ha Custom Data INI non valido: "+ć.ToString());continue;}string Ú=Ć.Get("Printer","name").ToString().Trim();if(string.IsNullOrEmpty(Ú)){À.Add(õ.
-CustomName+" non ha un valore [Printer] name.");continue;}if(Ú.IndexOfAny(new char[]{'[',']','=','\r','\n'})>=0){À.Add(õ.
-CustomName+" ha un name non valido: "+Ú);continue;}string Ĉ;if(!ĉ(Ć,out Ĉ)){À.Add(õ.CustomName+
-" ha parametri [Printer] non validi: "+Ĉ);continue;}Ą.Add(new ô{s=Ú,Í=õ});}Dictionary<string,int>Ċ=new Dictionary<string,int>(StringComparer.OrdinalIgnoreCase
-);Dictionary<long,int>ċ=new Dictionary<long,int>();for(int Č=0;Č<Ą.Count;Č++){ô č=Ą[Č];int Ď;Ċ.TryGetValue(č.s,out Ď);Ċ[č
-.s]=Ď+1;long ď=č.Í.CubeGrid.EntityId;ċ.TryGetValue(ď,out Ď);ċ[ď]=Ď+1;}List<h>Â=new List<h>();for(int Č=0;Č<Ą.Count;Č++){ô
-č=Ą[Č];if(Ċ[č.s]>1){À.Add("nome stampante duplicato '"+č.s+"'.");continue;}if(ċ[č.Í.CubeGrid.EntityId]>1){À.Add(
-"più proiettori configurati condividono la stessa griglia ("+č.s+").");continue;}h m;if(!k.TryGetValue(č.s,out m)){m=new h(č.s,č.Í);m.n=Þ(č.s,Ą.Count);ã(č.s,m.w);m.Đ=m.n==state.
-waitForWelding;k.Add(č.s,m);}m.Í=č.Í;Â.Add(m);}return Â;}static bool ĉ(MyIni T,out string đ){đ=null;if(T.ContainsKey("Printer",
-"componentStockThreshold")){int Ē;if(!int.TryParse(T.Get("Printer","componentStockThreshold").ToString(),out Ē)||Ē<0){đ=
-"componentStockThreshold deve essere un intero non negativo.";return false;}}string[]ē=new string[]{"rotorVelocityRPM","pistonWorkingVelocity","pistonHomingVelocity"};for(int Ĕ=0;Ĕ<
-ē.Length;Ĕ++){string ĕ=ē[Ĕ];if(!T.ContainsKey("Printer",ĕ)){continue;}float Ė=T.Get("Printer",ĕ).ToSingle(float.NaN);if(
-float.IsNaN(Ė)||float.IsInfinity(Ė)||Ė<=0){đ=ĕ+" deve essere un numero finito maggiore di zero.";return false;}}if(T.Get(
-"Printer","type").ToString()!="rotor"){string[]ė=new string[]{"minXStep","minYStep"};string[]Ę=new string[]{"maxXStep","maxYStep"
-};for(int ę=0;ę<ė.Length;ę++){int Ě=0;int ě=0;bool Ĝ=T.ContainsKey("Printer",ė[ę]);bool ĝ=T.ContainsKey("Printer",Ę[ę]);
-if(Ĝ&&(!int.TryParse(T.Get("Printer",ė[ę]).ToString(),out Ě)||Ě<0)){đ=ė[ę]+" deve essere un intero non negativo.";return
-false;}if(ĝ&&(!int.TryParse(T.Get("Printer",Ę[ę]).ToString(),out ě)||ě<0)){đ=Ę[ę]+" deve essere un intero non negativo.";
-return false;}if(Ĝ&&ĝ&&Ě>ě){đ=ė[ę]+" non può superare "+Ę[ę]+".";return false;}}}return true;}class h{public string s;public
-IMyProjector Í;public state n;float Ğ=Program.C;public int Ð=Program.A;float ğ=Program.B,Ġ=Program.D,ġ=0,Ģ=0;HashSet<Vector3I>ģ=new
-HashSet<Vector3I>(),Ĥ=new HashSet<Vector3I>();HashSet<MyItemType>ĥ=new HashSet<MyItemType>();Dictionary<string,int>Ħ=new
-Dictionary<string,int>();TimeSpan ħ;bool Ĩ;public bool Đ;public int[]w=new int[]{0,0,0};int ĩ=0;int[]ě=new int[]{0,0,0};List<
-IMyShipWelder>Ī=new List<IMyShipWelder>();List<IMyLightingBlock>ī=new List<IMyLightingBlock>();List<IMySensorBlock>Ĭ=new List<
-IMySensorBlock>();N ĭ,Į,į;İ ı;float[]Ĳ=new float[3]{0f,0f,0f};typePrinter ĳ=typePrinter.axis;List<Vector2>Ĵ=new List<Vector2>();int?ĵ,
-Ķ,ķ,ĸ;HashSet<string>Ĺ=new HashSet<string>();public h(string ĺ,IMyProjector õ){this.s=ĺ;this.Í=õ;Ļ();}public void ç(){if(
-!Ļ()){this.n=state.error;this.ļ(false);return;}this.n=state.start;this.Ľ();ľ(this.ğ);this.Ŀ();this.ļ(true);this.Ô();this.
-Ĭ.ForEach(ŀ=>ŀ.Enabled=true);if(this.ĳ==typePrinter.axis){Ł();this.ě[0]=this.Ĵ.Count;this.ě[1]=0;this.ě[2]=ł();if(this.w[
-0]<=0){this.w[0]=1;this.w[1]=0;this.w[2]=this.ě[2];}else{this.w[0]=Math.Min(this.w[0],this.Ĵ.Count);this.w[1]=0;this.w[2]
-=Math.Max(0,Math.Min(this.w[2],this.ě[2]));}}else{float Ń=this.w[0]*this.Ģ;this.ě[0]=(int)(this.į?.ń??0/Ģ);if(this.į!=
-null){this.į.Ņ(this.ğ);ņ(Ń);}else R.U("pistonZ not found");if(this.Į!=null){this.Į.Ņ(this.ğ);this.Į.Ň();}else R.U(
-"pistonY not found");if(this.ı!=null){this.ı.ň(this.Ğ);this.ġ=this.ı.ŉ;}else R.U("rotorX not found");}}bool Ļ(){MyIni T=Ŋ(this.Í);if(T==
+UpdateFrequency=UpdateFrequency.None;else Runtime.UpdateFrequency=UpdateFrequency.Update10;f=e.Count>0;for(int Ø=0;Ø<À.Count;Ø++){R.U(
+"Errore configurazione: "+À[Ø]);}if(f){R.Õ("Unsupported blocks:","printer");for(int u=0;u<e.Count;u++){R.Õ(e[u],"printer");}}R.Õ();R.Ù();}state Þ
+(string Ú,int Û){string Ü=T.Get(q(Ú),"StateOfPrinter").ToString();if(string.IsNullOrEmpty(Ü)&&Û==1){Ü=W;}state Ý;if(Enum.
+TryParse(Ü,true,out Ý)){return Ý;}if(!string.IsNullOrEmpty(Ü)){R.U("Unable to parse StateOfPrinter for '"+Ú+"': "+Ü);}return
+state.stop;}void ã(string Ú,int[]w){string ß=q(Ú);for(int à=0;à<w.Length;à++){string á=T.Get(ß,"Step"+à).ToString();if(string
+.IsNullOrEmpty(á)){w[à]=0;continue;}int â;if(int.TryParse(á,out â)&&â>=0){w[à]=â;}else{R.U("Unable to parse Step"+à+
+" for '"+Ú+"': "+á);w[à]=0;}}}void Ã(string ª,List<h>Â){if(string.IsNullOrWhiteSpace(ª)){return;}int ä=ª.IndexOf(' ');if(ä<0){R.
+U("Usa: start <nome>, pause <nome>, stop <nome>, collision <nome>, nextz <nome> oppure prevz <nome>.");return;}string å=ª
+.Substring(0,ä).Trim().ToLowerInvariant();string Ú=ª.Substring(ä+1).Trim();List<string>æ=new List<string>(){"start",
+"pause","stop","collision","nextz","prevz"};if(æ.Contains(å)==false){R.U("Comando non riconosciuto: "+å);return;}h m=null;for(
+int É=0;É<Â.Count;É++){if(string.Equals(Â[É].s,Ú,StringComparison.OrdinalIgnoreCase)){m=Â[É];break;}}if(m==null){R.U(
+"Stampante non trovata o configurazione ambigua: "+Ú);return;}switch(å){case"start":Runtime.UpdateFrequency=UpdateFrequency.Update10;m.ç();break;case"pause":Runtime.
+UpdateFrequency=UpdateFrequency.Update100;m.è();break;case"stop":Runtime.UpdateFrequency=UpdateFrequency.Update100;m.é();break;case
+"collision":m.n=state.error;m.Ò();break;case"nextz":m.ê(1);break;case"prevz":m.ê(-1);break;}}string q(string Ú)=>"Printer:"+Ú;void
+º(){c.Clear();List<IMyTerminalBlock>ë=new List<IMyTerminalBlock>();F.GetBlocks(ë);for(int ì=0;ì<ë.Count;ì++){
+IMyTerminalBlock Q=ë[ì];int í=Q.InventoryCount;for(int î=0;î<í;î++){List<MyInventoryItem>ï=new List<MyInventoryItem>();Q.GetInventory(î)
+.GetItems(ï);for(int ð=0;ð<ï.Count;ð++){MyInventoryItem ñ=ï[ð];if(ñ.Type.TypeId!="MyObjectBuilder_Component"){continue;}Z
+ò=null;for(int ó=0;ó<c.Count;ó++){if(c[ó].Ç.Equals(ñ.Type)){ò=c[ó];break;}}if(ò==null){c.Add(new Z(ñ.Type,ñ.Amount));}
+else{ò.È+=ñ.Amount;}}}}}class ô{public string s;public IMyProjector Í;}SortedDictionary<string,MyFixedPoint>Ì(IMyProjector õ
+){if(!õ.IsProjecting){return new SortedDictionary<string,MyFixedPoint>();}SortedDictionary<string,MyFixedPoint>Î=new
+SortedDictionary<string,MyFixedPoint>();foreach(var ö in õ.RemainingBlocksPerType){if(ö.Value<=0){continue;}string ø=ö.Key.ToString();
+int[]ù;if(!ú.û(ø,out ù)){e.Add(ø);continue;}for(int ü=0;ü<ù.Length;ü+=2){string þ=ú.ý(ù[ü]);MyFixedPoint ÿ=(MyFixedPoint)ù[
+ü+1]*ö.Value;if(Î.ContainsKey(þ)){Î[þ]+=ÿ;}else{Î.Add(þ,ÿ);}}}foreach(KeyValuePair<string,MyFixedPoint>Ā in Î){MyItemType
+ā=MyItemType.MakeComponent(Ā.Key);Z Ă=null;for(int Æ=0;Æ<d.Count;Æ++){if(d[Æ].Ç.Equals(ā)){Ă=d[Æ];break;}}if(Ă==null){d.
+Add(new Z(ā,Ā.Value));}else{Ă.È+=Ā.Value;}}f=e.Count>0;return Î;}List<h>Á(List<string>À){List<IMyProjector>ă=new List<
+IMyProjector>();F.GetBlocksOfType(ă);List<ô>Ą=new List<ô>();for(int ą=0;ą<ă.Count;ą++){IMyProjector õ=ă[ą];if(string.
+IsNullOrWhiteSpace(õ.CustomData)||õ.CustomData.IndexOf("[Printer]",StringComparison.OrdinalIgnoreCase)<0){continue;}MyIni Ć=new MyIni();
+MyIniParseResult ć;if(!Ć.TryParse(õ.CustomData,out ć)){À.Add(õ.CustomName+" ha Custom Data INI non valido: "+ć.ToString());continue;}
+string Ú=Ć.Get("Printer","name").ToString().Trim();if(string.IsNullOrEmpty(Ú)){À.Add(õ.CustomName+
+" non ha un valore [Printer] name.");continue;}if(Ú.IndexOfAny(new char[]{'[',']','=','\r','\n'})>=0){À.Add(õ.CustomName+" ha un name non valido: "+Ú);
+continue;}string Ĉ;if(!ĉ(Ć,out Ĉ)){À.Add(õ.CustomName+" ha parametri [Printer] non validi: "+Ĉ);continue;}Ą.Add(new ô{s=Ú,Í=õ});
+}Dictionary<string,int>Ċ=new Dictionary<string,int>(StringComparer.OrdinalIgnoreCase);Dictionary<long,int>ċ=new
+Dictionary<long,int>();for(int Č=0;Č<Ą.Count;Č++){ô č=Ą[Č];int Ď;Ċ.TryGetValue(č.s,out Ď);Ċ[č.s]=Ď+1;long ď=č.Í.CubeGrid.EntityId;
+ċ.TryGetValue(ď,out Ď);ċ[ď]=Ď+1;}List<h>Â=new List<h>();for(int Č=0;Č<Ą.Count;Č++){ô č=Ą[Č];if(Ċ[č.s]>1){À.Add(
+"nome stampante duplicato '"+č.s+"'.");continue;}if(ċ[č.Í.CubeGrid.EntityId]>1){À.Add("più proiettori configurati condividono la stessa griglia ("+č
+.s+").");continue;}h m;if(!k.TryGetValue(č.s,out m)){m=new h(č.s,č.Í);m.n=Þ(č.s,Ą.Count);ã(č.s,m.w);m.Đ=m.n==state.
+waitForWelding;m.đ();k.Add(č.s,m);}m.Í=č.Í;Â.Add(m);}return Â;}static bool ĉ(MyIni T,out string Ē){Ē=null;if(T.ContainsKey("Printer",
+"componentStockThreshold")){int ē;if(!int.TryParse(T.Get("Printer","componentStockThreshold").ToString(),out ē)||ē<0){Ē=
+"componentStockThreshold deve essere un intero non negativo.";return false;}}string[]Ĕ=new string[]{"rotorVelocityRPM","pistonWorkingVelocity","pistonHomingVelocity"};for(int ĕ=0;ĕ<
+Ĕ.Length;ĕ++){string Ė=Ĕ[ĕ];if(!T.ContainsKey("Printer",Ė)){continue;}float ė=T.Get("Printer",Ė).ToSingle(float.NaN);if(
+float.IsNaN(ė)||float.IsInfinity(ė)||ė<=0){Ē=Ė+" deve essere un numero finito maggiore di zero.";return false;}}if(T.Get(
+"Printer","type").ToString()!="rotor"){string[]Ę=new string[]{"minXStep","minYStep"};string[]ę=new string[]{"maxXStep","maxYStep"
+};for(int Ě=0;Ě<Ę.Length;Ě++){int ě=0;int Ĝ=0;bool ĝ=T.ContainsKey("Printer",Ę[Ě]);bool Ğ=T.ContainsKey("Printer",ę[Ě]);
+if(ĝ&&(!int.TryParse(T.Get("Printer",Ę[Ě]).ToString(),out ě)||ě<0)){Ē=Ę[Ě]+" deve essere un intero non negativo.";return
+false;}if(Ğ&&(!int.TryParse(T.Get("Printer",ę[Ě]).ToString(),out Ĝ)||Ĝ<0)){Ē=ę[Ě]+" deve essere un intero non negativo.";
+return false;}if(ĝ&&Ğ&&ě>Ĝ){Ē=Ę[Ě]+" non può superare "+ę[Ě]+".";return false;}}}return true;}class h{public string s;public
+IMyProjector Í;public state n;float ğ=Program.C;public int Ð=Program.A;float Ġ=Program.B,ġ=Program.D,Ģ=0,ģ=0;HashSet<Vector3I>Ĥ=new
+HashSet<Vector3I>(),ĥ=new HashSet<Vector3I>();HashSet<MyItemType>Ħ=new HashSet<MyItemType>();Dictionary<string,int>ħ=new
+Dictionary<string,int>();TimeSpan Ĩ;bool ĩ;public bool Đ;public int[]w=new int[]{0,0,0};int Ī=0;int[]Ĝ=new int[]{0,0,0};List<
+IMyShipWelder>ī=new List<IMyShipWelder>();List<IMyLightingBlock>Ĭ=new List<IMyLightingBlock>();List<IMySensorBlock>ĭ=new List<
+IMySensorBlock>();N Į,į,İ;ı Ĳ;float[]ĳ=new float[3]{0f,0f,0f};typePrinter Ĵ=typePrinter.axis;List<Vector2>ĵ=new List<Vector2>();int?Ķ,
+ķ,ĸ,Ĺ;HashSet<string>ĺ=new HashSet<string>();public h(string Ļ,IMyProjector õ){this.s=Ļ;this.Í=õ;ļ();}public void ç(){if(
+!ļ()){this.n=state.error;this.Ľ(false);return;}this.n=state.start;this.đ();ľ(this.Ġ);this.Ŀ();this.Ľ(true);this.Ô();this.
+ĭ.ForEach(ŀ=>ŀ.Enabled=true);if(this.Ĵ==typePrinter.axis){Ł();this.Ĝ[0]=this.ĵ.Count;this.Ĝ[1]=0;this.Ĝ[2]=ł();if(this.w[
+0]<=0){this.w[0]=1;this.w[1]=0;this.w[2]=this.Ĝ[2];}else{this.w[0]=Math.Min(this.w[0],this.ĵ.Count);this.w[1]=0;this.w[2]
+=Math.Max(0,Math.Min(this.w[2],this.Ĝ[2]));}}else{float Ń=this.w[0]*this.ģ;this.Ĝ[0]=(int)(this.İ?.ń??0/ģ);if(this.İ!=
+null){this.İ.Ņ(this.Ġ);ņ(Ń);}else R.U("pistonZ not found");if(this.į!=null){this.į.Ņ(this.Ġ);this.į.Ň();}else R.U(
+"pistonY not found");if(this.Ĳ!=null){this.Ĳ.ň(this.ğ);this.Ģ=this.Ĳ.ŉ;}else R.U("rotorX not found");}}bool ļ(){MyIni T=Ŋ(this.Í);if(T==
 null){return false;}string ŋ;if(!Program.ĉ(T,out ŋ)){R.U(s+" ha parametri [Printer] non validi: "+ŋ);return false;}
 typePrinter Ō=T.Get("Printer","type").ToString()=="rotor"?typePrinter.rotor:typePrinter.axis;int ō=T.Get("Printer",
 "componentStockThreshold").ToInt32(Program.A);float Ŏ=T.Get("Printer","rotorVelocityRPM").ToSingle(3f);float?Ő=ŏ(T,"pistonWorkingVelocity");float
 ?ő=ŏ(T,"pistonHomingVelocity");float Œ=T.Get("Printer","step").ToSingle(2.5f);if(Œ<=0||float.IsNaN(Œ)||float.IsInfinity(Œ
 )){Œ=2.5f;}float[]œ=new float[3]{0f,0f,0f};string[]Ŕ=new string[]{"x","y","z"};for(int u=0;u<Ŕ.Length;u++){float ŕ=T.Get(
 "Printer","gap"+Ŕ[u]).ToSingle(-1f);if(ŕ>0)œ[u]=ŕ;}int?ŗ=Ŗ(T,"minXStep");int?Ř=Ŗ(T,"maxXStep");int?ř=Ŗ(T,"minYStep");int?Ś=Ŗ(T,
-"maxYStep");bool ś=this.ĳ!=Ō||this.Ģ!=Œ||this.ĵ!=ŗ||this.Ķ!=Ř||this.ķ!=ř||this.ĸ!=Ś;for(int u=0;u<this.Ĳ.Length;u++){ś|=this.Ĳ[u]
-!=œ[u];}if(this.Ð!=ō){this.ĥ.Clear();}if(ś){this.w=new int[]{0,0,0};}this.ĳ=Ō;this.Ð=ō;this.Ğ=Ŏ;this.ğ=Ő??B;this.Ġ=ő??D;
-this.Ģ=Œ;this.Ĳ=œ;this.ĵ=ŗ;this.Ķ=Ř;this.ķ=ř;this.ĸ=Ś;this.Ĺ.Clear();return true;}public void é(){this.n=state.goHome;this.w
-=new int[]{0,0,0};this.ļ(false);this.Ĭ.ForEach(ŀ=>ŀ.Enabled=false);this.ģ.Clear();this.Ĥ.Clear();this.ĥ.Clear();this.ħ=
-TimeSpan.Zero;this.Đ=false;ľ(this.Ġ);if(this.ĳ==typePrinter.axis){Vector2 ŝ=Ŝ();this.ĭ?.Ş(ŝ.X-this.Ĳ[0]);this.Į?.Ş(ŝ.Y-this.Ĳ[1]
-);this.į?.Ş(0);}else{this.Į?.ş();this.ı?.Š();}}public void è(){this.n=state.pause;this.ĭ?.Š();this.Į?.Š();this.į?.Š();
-this.ı?.Š();}public bool ê(int š){if(this.ĳ!=typePrinter.axis){R.U(
-"I comandi nextz e prevz sono disponibili solo per stampanti axis.");return false;}if(this.į==null){this.Ľ();}if(this.į==null){R.U(s+": pistone Z non trovato.");return false;}if(this.Ĵ.
-Count==0){Ł();}this.ě[0]=this.Ĵ.Count;this.ě[1]=0;int Ţ=ł();this.ě[2]=Ţ;int ţ=Math.Max(0,Math.Min(this.w[2],Ţ));this.w[2]=ţ;
+"maxYStep");bool ś=this.Ĵ!=Ō||this.ģ!=Œ||this.Ķ!=ŗ||this.ķ!=Ř||this.ĸ!=ř||this.Ĺ!=Ś;for(int u=0;u<this.ĳ.Length;u++){ś|=this.ĳ[u]
+!=œ[u];}if(this.Ð!=ō){this.Ħ.Clear();}if(ś){this.w=new int[]{0,0,0};}this.Ĵ=Ō;this.Ð=ō;this.ğ=Ŏ;this.Ġ=Ő??B;this.ġ=ő??D;
+this.ģ=Œ;this.ĳ=œ;this.Ķ=ŗ;this.ķ=Ř;this.ĸ=ř;this.Ĺ=Ś;this.ĺ.Clear();return true;}public void é(){this.n=state.goHome;this.w
+=new int[]{0,0,0};this.Ľ(false);this.ĭ.ForEach(ŀ=>ŀ.Enabled=false);this.Ĥ.Clear();this.ĥ.Clear();this.Ħ.Clear();this.Ĩ=
+TimeSpan.Zero;this.Đ=false;ľ(this.ġ);if(this.Ĵ==typePrinter.axis){Vector2 ŝ=Ŝ();this.Į?.Ş(ŝ.X-this.ĳ[0]);this.į?.Ş(ŝ.Y-this.ĳ[1]
+);this.İ?.Ş(0);}else{this.į?.ş();this.Ĳ?.Š();}}public void è(){this.n=state.pause;this.Ô();this.Į?.Š();this.į?.Š();this.İ
+?.Š();this.Ĳ?.Š();}public bool ê(int š){if(this.Ĵ!=typePrinter.axis){R.U(
+"I comandi nextz e prevz sono disponibili solo per stampanti axis.");return false;}if(this.İ==null){this.đ();}if(this.İ==null){R.U(s+": pistone Z non trovato.");return false;}if(this.ĵ.
+Count==0){Ł();}this.Ĝ[0]=this.ĵ.Count;this.Ĝ[1]=0;int Ţ=ł();this.Ĝ[2]=Ţ;int ţ=Math.Max(0,Math.Min(this.w[2],Ţ));this.w[2]=ţ;
 int Ť=Math.Max(0,Math.Min(ţ+š,Ţ));if(Ť==ţ){R.Õ(s+": piano Z già al limite "+ţ+".","printer");return false;}this.w[0]=1;this
-.w[1]=0;this.w[2]=Ť;R.Õ(s+": piano Z "+Ť+"/"+Ţ+".","printer");return true;}public void Ò(){bool ť=false;for(int u=0;u<3;u
-++)R.Õ("step["+u+"]: "+(this.ĳ==typePrinter.axis?this.ě[u]-this.w[u]:this.w[u]),"printer");int Ŧ=0,ŧ=0;if(Ŧ>0){R.Õ(
-"advancement:"+(ŧ*100/Ŧ)+"%","printer");}if(this.ĩ>0&&this.Í.IsProjecting){int Ũ=0;foreach(var ö in this.Í.RemainingBlocksPerType){if(
-ö.Value>0){Ũ+=ö.Value;}}int ũ=Math.Max(0,this.ĩ-Ũ);int Ū=Math.Min(100,(int)((double)ũ*100/this.ĩ));R.Õ(
-"printing completed: "+Ū+"%","printer");}if(this.n==state.error){this.ĭ?.Š();this.Į?.Š();this.į?.Š();this.ı?.Š();this.ļ(false);if(this.ĳ==
-typePrinter.axis&&this.Ģ>0){this.ě[2]=ł();float ţ=this.į==null?0f:this.į.ū;int Ŭ=(int)Math.Floor((ţ+this.Ĳ[2])/this.Ģ);this.w[2]=
-Math.Max(0,Math.Min(Ŭ,this.ě[2]));}}if(this.n==state.goHome){ľ(this.Ġ);if(this.ĳ==typePrinter.axis){Vector2 ŝ=Ŝ();ť=this.į?.
-Ş(0)??true;ť=ť&&(this.Į?.Ş(ŝ.Y-this.Ĳ[1])??true);ť=ť&&(this.ĭ?.Ş(ŝ.X-this.Ĳ[0])??true);}else{if(this.Į!=null){if(this.Į.ū
-==this.Į.ń)ť=this.į?.Ş(0)??true;}else ť=this.į?.Ş(0)??true;}if(ť)this.n=state.stop;}if(this.n==state.start){if(this.ĳ==
-typePrinter.axis){if(this.Ĵ.Count==0){Ł();}int ŭ=Math.Max(0,Math.Min(this.w[0]-1,this.Ĵ.Count-1));Vector2 Ů=this.Ĵ[ŭ];float ů=this.
-w[2]*this.Ģ-this.Ĳ[2];bool Ű=this.ĭ?.Ş(Ů.X-this.Ĳ[0])??true;bool ű=this.Į?.Ş(Ů.Y-this.Ĳ[1])??true;bool Ų=ņ(ů);ť=Ű&&ű&&Ų;R
-.Õ("x:'"+ĭ.ū+"'");R.Õ("y:'"+Į.ū+"'");R.Õ("z:'"+į.ū+"'");if(ť){if(ŭ+1<this.Ĵ.Count){this.w[0]=ŭ+2;}else if(this.w[2]>0){
-this.w[0]=1;this.w[2]--;}}}else{if(this.į!=null){ť=ņ(this.w[0]*this.Ģ);if(this.ı!=null){ť=ť&&(this.ġ>this.ı.ŉ);this.ġ=this.ı
-.ŉ;}if(ť)this.w[0]++;}}}if(this.n==state.waitForWelding){if(this.ĳ==typePrinter.axis)this.Į?.Š();this.ĭ?.Š();this.į?.Š();
+.w[1]=0;this.w[2]=Ť;R.Õ(s+": piano Z "+Ť+"/"+Ţ+".","printer");return true;}public void Ò(){this.Ô();bool ť=false;for(int
+u=0;u<3;u++)R.Õ("step["+u+"]: "+(this.Ĵ==typePrinter.axis?this.Ĝ[u]-this.w[u]:this.w[u]),"printer");int Ŧ=0,ŧ=0;if(Ŧ>0){R
+.Õ("advancement:"+(ŧ*100/Ŧ)+"%","printer");}if(this.Ī>0&&this.Í.IsProjecting){int Ũ=0;foreach(var ö in this.Í.
+RemainingBlocksPerType){if(ö.Value>0){Ũ+=ö.Value;}}int ũ=Math.Max(0,this.Ī-Ũ);int Ū=Math.Min(100,(int)((double)ũ*100/this.Ī));R.Õ(
+"printing completed: "+Ū+"%","printer");}if(this.n==state.error){this.Į?.Š();this.į?.Š();this.İ?.Š();this.Ĳ?.Š();this.Ľ(false);if(this.Ĵ==
+typePrinter.axis&&this.ģ>0){this.Ĝ[2]=ł();float ţ=this.İ==null?0f:this.İ.ū;int Ŭ=(int)Math.Floor((ţ+this.ĳ[2])/this.ģ);this.w[2]=
+Math.Max(0,Math.Min(Ŭ,this.Ĝ[2]));}}if(this.n==state.goHome){ľ(this.ġ);if(this.Ĵ==typePrinter.axis){Vector2 ŝ=Ŝ();ť=this.İ?.
+Ş(0)??true;ť=ť&&(this.į?.Ş(ŝ.Y-this.ĳ[1])??true);ť=ť&&(this.Į?.Ş(ŝ.X-this.ĳ[0])??true);}else{if(this.į!=null){if(this.į.ū
+==this.į.ń)ť=this.İ?.Ş(0)??true;}else ť=this.İ?.Ş(0)??true;}if(ť)this.n=state.stop;}if(this.n==state.start){if(this.Ĵ==
+typePrinter.axis){if(this.ĵ.Count==0){Ł();}int ŭ=Math.Max(0,Math.Min(this.w[0]-1,this.ĵ.Count-1));Vector2 Ů=this.ĵ[ŭ];float ů=this.
+w[2]*this.ģ-this.ĳ[2];bool Ű=this.Į?.Ş(Ů.X-this.ĳ[0])??true;bool ű=this.į?.Ş(Ů.Y-this.ĳ[1])??true;bool Ų=ņ(ů);ť=Ű&&ű&&Ų;R
+.Õ("x:'"+Į.ū+"'");R.Õ("y:'"+į.ū+"'");R.Õ("z:'"+İ.ū+"'");if(ť){if(ŭ+1<this.ĵ.Count){this.w[0]=ŭ+2;}else if(this.w[2]>0){
+this.w[0]=1;this.w[2]--;}}}else{if(this.İ!=null){ť=ņ(this.w[0]*this.ģ);if(this.Ĳ!=null){ť=ť&&(this.Ģ>this.Ĳ.ŉ);this.Ģ=this.Ĳ
+.ŉ;}if(ť)this.w[0]++;}}}if(this.n==state.waitForWelding){if(this.Ĵ==typePrinter.axis)this.į?.Š();this.Į?.Š();this.İ?.Š();
 }}public void Ô(){Color ų;bool I;switch(this.n){case state.goHome:ų=new Color(0,255,0);I=true;break;case state.start:case
 state.waitForWelding:ų=new Color(255,255,0);I=true;break;case state.pause:ų=new Color(0,0,255);I=true;break;case state.error:
-ų=new Color(255,0,0);I=false;break;default:this.ī.ForEach(Ô=>Ô.Enabled=false);return;}this.ī.ForEach(Ô=>{Ô.Color=ų;Ô.
-BlinkIntervalSeconds=I&&Ô is IMyInteriorLight?0.5f:0f;Ô.BlinkLength=I?50f:0f;Ô.BlinkOffset=0f;Ô.Enabled=true;});}void ļ(bool Ŵ)=>this.Ī.
-ForEach(ļ=>ļ.Enabled=Ŵ);void Ľ(){this.Ī.Clear();this.ī.Clear();this.Ĭ.Clear();List<IMyTerminalBlock>Ŷ=Program.ŵ(s);if(Ŷ==null)
-return;foreach(IMyTerminalBlock Q in Ŷ){if(Q is IMyShipWelder){Ī.Add(Q as IMyShipWelder);}if(Q is IMyLightingBlock){
-IMyLightingBlock Ô=Q as IMyLightingBlock;ī.Add(Ô);}if(Q is IMySensorBlock){this.Ĭ.Add(Q as IMySensorBlock);}}ĭ=Program.N.ŷ(s+"_px");Į=
-Program.N.ŷ(s+"_py");į=Program.N.ŷ(s+"_pz");ı=Program.İ.ŷ(s+"_rx");}void Ŀ(){ģ.Clear();Ĥ.Clear();ħ=TimeSpan.Zero;List<
-IMyTerminalBlock>Ź=Program.Ÿ(Í.CubeGrid.EntityId);for(int ì=0;ì<Ź.Count;ì++){IMySlimBlock Q=Í.CubeGrid.GetCubeBlock(Ź[ì].Position);if(Q
-==null){continue;}ģ.Add(Q.Position);if(ź(Q)){Ĥ.Add(Q.Position);}}n=Ĥ.Count>0?state.waitForWelding:state.start;Đ=n==state.
-waitForWelding;}public void Ñ(Program Ż){if(ż()){é();return;}bool Ž=n==state.waitForWelding;bool ž=false;List<IMyTerminalBlock>Ź=Ÿ(Í.
-CubeGrid.EntityId);HashSet<Vector3I>ſ=new HashSet<Vector3I>();Dictionary<Vector3I,IMySlimBlock>ƀ=new Dictionary<Vector3I,
-IMySlimBlock>();for(int ì=0;ì<Ź.Count;ì++){IMySlimBlock Q=Í.CubeGrid.GetCubeBlock(Ź[ì].Position);if(Q==null){continue;}Vector3I Ɓ=Q.
-Position;ſ.Add(Ɓ);ƀ[Ɓ]=Q;bool Ƃ=!ģ.Contains(Ɓ);if(Ƃ&&ź(Q)){Ĥ.Add(Ɓ);if(!Ž){n=state.waitForWelding;ž=true;}}}ģ.Clear();foreach(
-Vector3I Ɓ in ſ){ģ.Add(Ɓ);}if(ž){ħ=TimeSpan.Zero;return;}if(!Ž&&n!=state.waitForWelding){return;}if(Đ){Đ=false;return;}if(Ž){ħ+=
-Ż.Runtime.TimeSinceLastRun;if(ħ.TotalSeconds<5){return;}}bool ƃ=true;List<Vector3I>ũ=new List<Vector3I>();foreach(
-Vector3I Ɓ in Ĥ){IMySlimBlock Q;if(!ƀ.TryGetValue(Ɓ,out Q)){ũ.Add(Ɓ);continue;}if(ź(Q)){ƃ=false;}else{ũ.Add(Ɓ);}}for(int ì=0;ì<ũ
-.Count;ì++){Ĥ.Remove(ũ[ì]);}if(ƃ&&Ĥ.Count==0&&ĥ.Count==0){n=state.start;ħ=TimeSpan.Zero;}else if(Ž){ħ=TimeSpan.Zero;}}
-public void Ï(SortedDictionary<string,MyFixedPoint>Î,Dictionary<MyItemType,MyFixedPoint>Å,MyFixedPoint Ē){if(Ē==(MyFixedPoint)
-0){ĥ.Clear();return;}HashSet<MyItemType>Ƅ=new HashSet<MyItemType>();foreach(KeyValuePair<string,MyFixedPoint>Ā in Î){
-MyItemType ā=MyItemType.MakeComponent(Ā.Key);Ƅ.Add(ā);MyFixedPoint ƅ;if(!Å.TryGetValue(ā,out ƅ)){ƅ=0;}if(ƅ<Ē){ĥ.Add(ā);}else if(ƅ>
-Ē){ĥ.Remove(ā);}}List<MyItemType>Ɔ=new List<MyItemType>();foreach(MyItemType ā in ĥ){if(!Ƅ.Contains(ā)){Ɔ.Add(ā);}}for(
-int ü=0;ü<Ɔ.Count;ü++){ĥ.Remove(Ɔ[ü]);}if(ĥ.Count>0&&n==state.start){n=state.waitForWelding;ħ=TimeSpan.Zero;}}public void Ö
-(){if(this.ĥ.Count>0){R.Õ(s+": aspettando risorse","printer");foreach(MyItemType ā in ĥ){R.Õ(ā.SubtypeId+"\n","printer");
-}}}public bool Ê(){Dictionary<string,int>Ƈ=new Dictionary<string,int>();bool Ë=false;int ƈ=0;foreach(var ö in Í.
-RemainingBlocksPerType){string ø=ö.Key.ToString();Ƈ[ø]=ö.Value;if(ö.Value>0){ƈ+=ö.Value;}}if(ĩ==0&&ƈ>0){ĩ=ƈ;}if(Ĩ){foreach(KeyValuePair<string
-,int>Ɗ in Ħ){int Ɖ;if(!Ƈ.TryGetValue(Ɗ.Key,out Ɖ)){Ɖ=0;}if(Ɖ<Ɗ.Value){Ë=true;break;}}}Ħ.Clear();foreach(KeyValuePair<
-string,int>Ƌ in Ƈ){Ħ.Add(Ƌ.Key,Ƌ.Value);}Ĩ=true;return Ë;}bool ż(){if(!Í.IsProjecting){return false;}foreach(var ö in Í.
-RemainingBlocksPerType){if(ö.Value>0){return false;}}return true;}bool ź(IMySlimBlock Q){Dictionary<string,int>ƌ=new Dictionary<string,int>();
-Q.GetMissingComponents(ƌ);return ƌ.Count>0||!Q.IsFullIntegrity;}int ł(){if(this.į==null||this.Ģ<=0){return 0;}return(int)
-Math.Floor(this.į.ń/this.Ģ);}Vector2 Ŝ(){if(this.Ĵ.Count==0){Ł();}return this.Ĵ[0];}void Ł(){this.Ĵ.Clear();List<float>Ǝ=ƍ(
-this.ĭ?.ń??0f,this.ĵ,this.Ķ,"X");List<float>Ə=ƍ(this.Į?.ń??0f,this.ķ,this.ĸ,"Y");int Ƒ=Ɛ(Ǝ,(Ǝ[0]+Ǝ[Ǝ.Count-1])/2f);int ƒ=Ɛ(Ə
-,(Ə[0]+Ə[Ə.Count-1])/2f);int Ɠ=Ǝ.Count*Ə.Count;HashSet<int>Ɣ=new HashSet<int>();int ū=Ƒ;int ƕ=ƒ;Ɩ(ū,ƕ,Ǝ,Ə,Ɣ);int[]Ɨ=new
-int[]{1,0,-1,0};int[]Ƙ=new int[]{0,-1,0,1};int ƙ=1;while(this.Ĵ.Count<Ɠ){for(int š=0;š<Ɨ.Length;š++){for(int ƚ=0;ƚ<ƙ;ƚ++){ū
-+=Ɨ[š];ƕ+=Ƙ[š];Ɩ(ū,ƕ,Ǝ,Ə,Ɣ);if(this.Ĵ.Count==Ɠ){return;}}if(š%2==1){ƙ++;}}}}void Ɩ(int ū,int ƕ,List<float>Ǝ,List<float>Ə,
-HashSet<int>Ɣ){if(ū<0||ū>=Ǝ.Count||ƕ<0||ƕ>=Ə.Count){return;}int ƛ=ƕ*Ǝ.Count+ū;if(Ɣ.Add(ƛ)){this.Ĵ.Add(new Vector2(Ǝ[ū],Ə[ƕ]));}
-}List<float>ƍ(float Ɯ,int?Ě,int?ě,string Ɲ){List<float>ƞ=new List<float>();Ɯ=Math.Max(0f,Ɯ);int Ɵ=(int)Math.Floor(Ɯ/this.
-Ģ);for(int à=0;à<=Ɵ;à++){ƞ.Add(Math.Min(Ɯ,à*this.Ģ));}if(ƞ[ƞ.Count-1]<Ɯ){ƞ.Add(Ɯ);}int Ơ=ƞ.Count-1;if((Ě.HasValue&&Ě.
-Value>Ơ||ě.HasValue&&ě.Value>Ơ)&&this.Ĺ.Add(Ɲ)){R.Õ(s+": limiti "+Ɲ+" oltre la corsa; uso i passi raggiungibili.","printer");
-}int ơ=Math.Max(0,Math.Min(Ě??0,Ơ));int Ƣ=Math.Max(0,Math.Min(ě??Ơ,Ơ));List<float>ƣ=new List<float>();for(int à=ơ;à<=Ƣ;à
-++){ƣ.Add(ƞ[à]);}return ƣ;}int?Ŗ(MyIni T,string ĕ){if(!T.ContainsKey("Printer",ĕ)){return null;}return T.Get("Printer",ĕ).
-ToInt32(0);}float?ŏ(MyIni T,string ĕ){if(!T.ContainsKey("Printer",ĕ)){return null;}return T.Get("Printer",ĕ).ToSingle(0f);}void
-ľ(float?Ƥ){if(!Ƥ.HasValue){return;}if(this.ĭ!=null)this.ĭ.Ņ(Ƥ.Value);if(this.Į!=null)this.Į.Ņ(Ƥ.Value);if(this.į!=null)
-this.į.Ņ(Ƥ.Value);}bool ņ(float Ů){if(this.į==null){return true;}float Ʀ=Math.Max(this.į.ƥ,Math.Min(Ů,this.į.ń));this.ļ(Ʀ<=
-this.į.ū);return this.į.Ş(Ʀ);}int Ɛ(List<float>ƣ,float Ů){int Ƨ=0;float ƨ=Math.Abs(ƣ[0]-Ů);for(int Ʃ=1;Ʃ<ƣ.Count;Ʃ++){float
-ƪ=Math.Abs(ƣ[Ʃ]-Ů);if(ƪ<ƨ){Ƨ=Ʃ;ƨ=ƪ;}}return Ƨ;}}class Z{public MyItemType Ç;public MyFixedPoint È;public Z(MyItemType ĳ,
-MyFixedPoint ÿ){Ç=ĳ;È=ÿ;}public override string ToString()=>$"{Ç.SubtypeId} : {È}";}class N{List<ƫ>Ƭ=new List<ƫ>();float ƭ;float Ʈ{
-get{return ƭ;}set{ƭ=value;for(int u=0;u<this.Ƭ.Count;u++)this.Ƭ[u].Ʈ=value;}}public void Ņ(float Ƥ){this.Ʈ=Ƥ;for(int u=0;u<
-this.Ƭ.Count;u++){for(int Ư=0;Ư<this.Ƭ[u].ư.Count;Ư++){this.Ƭ[u].ư[Ư].Ʈ=Ƥ;}}}public float ū{get{float Ʊ=0;foreach(ƫ Ʈ in
-this.Ƭ)Ʊ+=Ʈ.ū;return Ʊ;}}public float ń=0,ƥ=0;String ĺ;bool Ʋ=true;public static bool O=false;N(String ĺ,float Ƴ=-1,float ƴ=
--1,bool Ƶ=false){this.ĺ=ĺ;IMyPistonBase ƶ=(IMyPistonBase)F.GetBlockWithName(ĺ);List<IMyTerminalBlock>Ʒ;if(ƶ==null){Ʒ=ŵ(ĺ)
-;if((Ʒ==null)||(Ʒ.Count==0)){if(!Ƶ){throw new System.InvalidOperationException("'"+ĺ+"' not found");}else{return;}}
-foreach(IMyTerminalBlock Ƹ in Ʒ){if(!(Ƹ is IMyPistonBase))throw new System.InvalidOperationException("'"+Ƹ.CustomName+
-"' is not a piston");}}else{if(ƶ is IMyPistonBase)Ʒ=new List<IMyTerminalBlock>();else throw new System.InvalidOperationException("'"+ĺ+
+ų=new Color(255,0,0);I=false;break;default:this.Ĭ.ForEach(Ô=>Ô.Enabled=false);return;}this.Ĭ.ForEach(Ô=>{Ô.Color=ų;Ô.
+BlinkIntervalSeconds=I&&Ô is IMyInteriorLight?0.5f:0f;Ô.BlinkLength=I?50f:0f;Ô.BlinkOffset=0f;Ô.Enabled=true;});}void Ľ(bool Ŵ)=>this.ī.
+ForEach(Ľ=>Ľ.Enabled=Ŵ);public void đ(){this.ī.Clear();this.Ĭ.Clear();this.ĭ.Clear();List<IMyTerminalBlock>Ŷ=Program.ŵ(s);if(Ŷ
+==null)return;foreach(IMyTerminalBlock Q in Ŷ){if(Q is IMyShipWelder){ī.Add(Q as IMyShipWelder);}if(Q is IMyLightingBlock)
+{IMyLightingBlock Ô=Q as IMyLightingBlock;Ĭ.Add(Ô);}if(Q is IMySensorBlock){this.ĭ.Add(Q as IMySensorBlock);}}Į=Program.N
+.ŷ(s+"_px");į=Program.N.ŷ(s+"_py");İ=Program.N.ŷ(s+"_pz");Ĳ=Program.ı.ŷ(s+"_rx");}void Ŀ(){Ĥ.Clear();ĥ.Clear();Ĩ=TimeSpan
+.Zero;List<IMyTerminalBlock>Ź=Program.Ÿ(Í.CubeGrid.EntityId);for(int ì=0;ì<Ź.Count;ì++){IMySlimBlock Q=Í.CubeGrid.
+GetCubeBlock(Ź[ì].Position);if(Q==null){continue;}Ĥ.Add(Q.Position);if(ź(Q)){ĥ.Add(Q.Position);}}n=ĥ.Count>0?state.waitForWelding:
+state.start;Đ=n==state.waitForWelding;}public void Ñ(Program Ż){if(ż()){é();return;}bool Ž=n==state.waitForWelding;bool ž=
+false;List<IMyTerminalBlock>Ź=Ÿ(Í.CubeGrid.EntityId);HashSet<Vector3I>ſ=new HashSet<Vector3I>();Dictionary<Vector3I,
+IMySlimBlock>ƀ=new Dictionary<Vector3I,IMySlimBlock>();for(int ì=0;ì<Ź.Count;ì++){IMySlimBlock Q=Í.CubeGrid.GetCubeBlock(Ź[ì].
+Position);if(Q==null){continue;}Vector3I Ɓ=Q.Position;ſ.Add(Ɓ);ƀ[Ɓ]=Q;bool Ƃ=!Ĥ.Contains(Ɓ);if(Ƃ&&ź(Q)){ĥ.Add(Ɓ);if(!Ž){n=state.
+waitForWelding;ž=true;}}}Ĥ.Clear();foreach(Vector3I Ɓ in ſ){Ĥ.Add(Ɓ);}if(ž){Ĩ=TimeSpan.Zero;return;}if(!Ž&&n!=state.waitForWelding){
+return;}if(Đ){Đ=false;return;}if(Ž){Ĩ+=Ż.Runtime.TimeSinceLastRun;if(Ĩ.TotalSeconds<5){return;}}bool ƃ=true;List<Vector3I>ũ=
+new List<Vector3I>();foreach(Vector3I Ɓ in ĥ){IMySlimBlock Q;if(!ƀ.TryGetValue(Ɓ,out Q)){ũ.Add(Ɓ);continue;}if(ź(Q)){ƃ=
+false;}else{ũ.Add(Ɓ);}}for(int ì=0;ì<ũ.Count;ì++){ĥ.Remove(ũ[ì]);}if(ƃ&&ĥ.Count==0&&Ħ.Count==0){n=state.start;Ĩ=TimeSpan.Zero
+;}else if(Ž){Ĩ=TimeSpan.Zero;}}public void Ï(SortedDictionary<string,MyFixedPoint>Î,Dictionary<MyItemType,MyFixedPoint>Å,
+MyFixedPoint ē){if(ē==(MyFixedPoint)0){Ħ.Clear();return;}HashSet<MyItemType>Ƅ=new HashSet<MyItemType>();foreach(KeyValuePair<string,
+MyFixedPoint>Ā in Î){MyItemType ā=MyItemType.MakeComponent(Ā.Key);Ƅ.Add(ā);MyFixedPoint ƅ;if(!Å.TryGetValue(ā,out ƅ)){ƅ=0;}if(ƅ<ē){Ħ
+.Add(ā);}else if(ƅ>ē){Ħ.Remove(ā);}}List<MyItemType>Ɔ=new List<MyItemType>();foreach(MyItemType ā in Ħ){if(!Ƅ.Contains(ā)
+){Ɔ.Add(ā);}}for(int ü=0;ü<Ɔ.Count;ü++){Ħ.Remove(Ɔ[ü]);}if(Ħ.Count>0&&n==state.start){n=state.waitForWelding;Ĩ=TimeSpan.
+Zero;}}public void Ö(){if(this.Ħ.Count>0){R.Õ(s+": aspettando risorse","printer");foreach(MyItemType ā in Ħ){R.Õ(ā.SubtypeId
++"\n","printer");}}}public bool Ê(){Dictionary<string,int>Ƈ=new Dictionary<string,int>();bool Ë=false;int ƈ=0;foreach(var
+ö in Í.RemainingBlocksPerType){string ø=ö.Key.ToString();Ƈ[ø]=ö.Value;if(ö.Value>0){ƈ+=ö.Value;}}if(Ī==0&&ƈ>0){Ī=ƈ;}if(ĩ)
+{foreach(KeyValuePair<string,int>Ɗ in ħ){int Ɖ;if(!Ƈ.TryGetValue(Ɗ.Key,out Ɖ)){Ɖ=0;}if(Ɖ<Ɗ.Value){Ë=true;break;}}}ħ.Clear
+();foreach(KeyValuePair<string,int>Ƌ in Ƈ){ħ.Add(Ƌ.Key,Ƌ.Value);}ĩ=true;return Ë;}bool ż(){if(!Í.IsProjecting){return
+false;}foreach(var ö in Í.RemainingBlocksPerType){if(ö.Value>0){return false;}}return true;}bool ź(IMySlimBlock Q){Dictionary
+<string,int>ƌ=new Dictionary<string,int>();Q.GetMissingComponents(ƌ);return ƌ.Count>0||!Q.IsFullIntegrity;}int ł(){if(
+this.İ==null||this.ģ<=0){return 0;}return(int)Math.Floor(this.İ.ń/this.ģ);}Vector2 Ŝ(){if(this.ĵ.Count==0){Ł();}return this.
+ĵ[0];}void Ł(){this.ĵ.Clear();List<float>Ǝ=ƍ(this.Į?.ń??0f,this.Ķ,this.ķ,"X");List<float>Ə=ƍ(this.į?.ń??0f,this.ĸ,this.Ĺ,
+"Y");int Ƒ=Ɛ(Ǝ,(Ǝ[0]+Ǝ[Ǝ.Count-1])/2f);int ƒ=Ɛ(Ə,(Ə[0]+Ə[Ə.Count-1])/2f);int Ɠ=Ǝ.Count*Ə.Count;HashSet<int>Ɣ=new HashSet<
+int>();int ū=Ƒ;int ƕ=ƒ;Ɩ(ū,ƕ,Ǝ,Ə,Ɣ);int[]Ɨ=new int[]{1,0,-1,0};int[]Ƙ=new int[]{0,-1,0,1};int ƙ=1;while(this.ĵ.Count<Ɠ){for
+(int š=0;š<Ɨ.Length;š++){for(int ƚ=0;ƚ<ƙ;ƚ++){ū+=Ɨ[š];ƕ+=Ƙ[š];Ɩ(ū,ƕ,Ǝ,Ə,Ɣ);if(this.ĵ.Count==Ɠ){return;}}if(š%2==1){ƙ++;}}
+}}void Ɩ(int ū,int ƕ,List<float>Ǝ,List<float>Ə,HashSet<int>Ɣ){if(ū<0||ū>=Ǝ.Count||ƕ<0||ƕ>=Ə.Count){return;}int ƛ=ƕ*Ǝ.
+Count+ū;if(Ɣ.Add(ƛ)){this.ĵ.Add(new Vector2(Ǝ[ū],Ə[ƕ]));}}List<float>ƍ(float Ɯ,int?ě,int?Ĝ,string Ɲ){List<float>ƞ=new List<
+float>();Ɯ=Math.Max(0f,Ɯ);int Ɵ=(int)Math.Floor(Ɯ/this.ģ);for(int à=0;à<=Ɵ;à++){ƞ.Add(Math.Min(Ɯ,à*this.ģ));}if(ƞ[ƞ.Count-1]<
+Ɯ){ƞ.Add(Ɯ);}int Ơ=ƞ.Count-1;if((ě.HasValue&&ě.Value>Ơ||Ĝ.HasValue&&Ĝ.Value>Ơ)&&this.ĺ.Add(Ɲ)){R.Õ(s+": limiti "+Ɲ+
+" oltre la corsa; uso i passi raggiungibili.","printer");}int ơ=Math.Max(0,Math.Min(ě??0,Ơ));int Ƣ=Math.Max(0,Math.Min(Ĝ??Ơ,Ơ));List<float>ƣ=new List<float>();for(
+int à=ơ;à<=Ƣ;à++){ƣ.Add(ƞ[à]);}return ƣ;}int?Ŗ(MyIni T,string Ė){if(!T.ContainsKey("Printer",Ė)){return null;}return T.Get(
+"Printer",Ė).ToInt32(0);}float?ŏ(MyIni T,string Ė){if(!T.ContainsKey("Printer",Ė)){return null;}return T.Get("Printer",Ė).
+ToSingle(0f);}void ľ(float?Ƥ){if(!Ƥ.HasValue){return;}if(this.Į!=null)this.Į.Ņ(Ƥ.Value);if(this.į!=null)this.į.Ņ(Ƥ.Value);if(
+this.İ!=null)this.İ.Ņ(Ƥ.Value);}bool ņ(float Ů){if(this.İ==null){return true;}float Ʀ=Math.Max(this.İ.ƥ,Math.Min(Ů,this.İ.ń)
+);this.Ľ(Ʀ<=this.İ.ū);return this.İ.Ş(Ʀ);}int Ɛ(List<float>ƣ,float Ů){int Ƨ=0;float ƨ=Math.Abs(ƣ[0]-Ů);for(int Ʃ=1;Ʃ<ƣ.
+Count;Ʃ++){float ƪ=Math.Abs(ƣ[Ʃ]-Ů);if(ƪ<ƨ){Ƨ=Ʃ;ƨ=ƪ;}}return Ƨ;}}class Z{public MyItemType Ç;public MyFixedPoint È;public Z(
+MyItemType Ĵ,MyFixedPoint ÿ){Ç=Ĵ;È=ÿ;}public override string ToString()=>$"{Ç.SubtypeId} : {È}";}class N{List<ƫ>Ƭ=new List<ƫ>();
+float ƭ;float Ʈ{get{return ƭ;}set{ƭ=value;for(int u=0;u<this.Ƭ.Count;u++)this.Ƭ[u].Ʈ=value;}}public void Ņ(float Ƥ){this.Ʈ=Ƥ;
+for(int u=0;u<this.Ƭ.Count;u++){for(int Ư=0;Ư<this.Ƭ[u].ư.Count;Ư++){this.Ƭ[u].ư[Ư].Ʈ=Ƥ;}}}public float ū{get{float Ʊ=0;
+foreach(ƫ Ʈ in this.Ƭ)Ʊ+=Ʈ.ū;return Ʊ;}}public float ń=0,ƥ=0;String Ļ;bool Ʋ=true;public static bool O=false;N(String Ļ,float Ƴ
+=-1,float ƴ=-1,bool Ƶ=false){this.Ļ=Ļ;IMyPistonBase ƶ=(IMyPistonBase)F.GetBlockWithName(Ļ);List<IMyTerminalBlock>Ʒ;if(ƶ==
+null){Ʒ=ŵ(Ļ);if((Ʒ==null)||(Ʒ.Count==0)){if(!Ƶ){throw new System.InvalidOperationException("'"+Ļ+"' not found");}else{return
+;}}foreach(IMyTerminalBlock Ƹ in Ʒ){if(!(Ƹ is IMyPistonBase))throw new System.InvalidOperationException("'"+Ƹ.CustomName+
+"' is not a piston");}}else{if(ƶ is IMyPistonBase)Ʒ=new List<IMyTerminalBlock>();else throw new System.InvalidOperationException("'"+Ļ+
 "' is not a piston");Ʒ.Add(ƶ);}if(ƴ<0)ƴ=(Ʒ[0]as IMyPistonBase).HighestPosition*Ʒ.Count;if(Ƴ<0)Ƴ=(Ʒ[0]as IMyPistonBase).LowestPosition;this.
 ń=ƴ;this.ƥ=Ƴ;foreach(IMyTerminalBlock Ƹ in Ʒ){float ƹ=ƴ;if(ƴ>(Ƹ as IMyPistonBase).HighestPosition){ƹ=(Ƹ as IMyPistonBase)
 .HighestPosition;ƴ-=(Ƹ as IMyPistonBase).HighestPosition;}MyIni T=Ŋ(Ƹ);bool ƺ=T!=null&&T.Get("Piston","reverse").
@@ -205,24 +207,24 @@ ToBoolean(false);ƫ ƻ=new ƫ(Ƹ as IMyPistonBase,Ƴ,ƹ,ƺ,T);string Ƽ=T==null?
 string.IsNullOrEmpty(Ƽ)){if(N.O)R.Õ("parallel '"+Ƽ+"'");IMyPistonBase ƽ=(IMyPistonBase)F.GetBlockWithName(Ƽ);List<
 IMyTerminalBlock>ƾ;if(ƽ==null){ƾ=ŵ(Ƽ);}else{ƾ=new List<IMyTerminalBlock>();ƾ.Add(ƽ);}if(ƾ==null)R.U(Ƽ+" not found");else foreach(
 IMyTerminalBlock ƿ in ƾ){MyIni ǀ=Ŋ(ƿ);bool ǁ=ǀ!=null&&ǀ.Get("Piston","reverse").ToBoolean(false);ƻ.ư.Add(new ƫ(ƿ as IMyPistonBase,Ƴ,ƹ,ǁ,
-ǀ));}}if(ƻ.Ʈ!=0)this.Ʈ=ƻ.Ʈ;this.ƥ+=ƻ.Ƴ-Ƴ;this.ń+=ƻ.ƴ-ƹ;this.Ƭ.Add(ƻ);}if(N.O){R.Õ("'"+this.ĺ+"' x='"+this.ū+"'");R.Õ(
-"limit "+this.ƥ+"->"+this.ń);}}public static N ŷ(string ĺ,float Ƴ=-1,float ƴ=-1){N ǂ=new N(ĺ,Ƴ,ƴ,Ƶ:true);return ǂ.Ƭ.Count==0?
+ǀ));}}if(ƻ.Ʈ!=0)this.Ʈ=ƻ.Ʈ;this.ƥ+=ƻ.Ƴ-Ƴ;this.ń+=ƻ.ƴ-ƹ;this.Ƭ.Add(ƻ);}if(N.O){R.Õ("'"+this.Ļ+"' x='"+this.ū+"'");R.Õ(
+"limit "+this.ƥ+"->"+this.ń);}}public static N ŷ(string Ļ,float Ƴ=-1,float ƴ=-1){N ǂ=new N(Ļ,Ƴ,ƴ,Ƶ:true);return ǂ.Ƭ.Count==0?
 null:ǂ;}public void ş(){if(this.Ʈ<0)this.Ʈ=-this.Ʈ;this.ň(this.Ʈ);}public void Ň(){if(this.Ʈ>0)this.Ʈ=-this.Ʈ;this.ň(this.Ʈ)
-;}void ň(float Ʈ){float ǃ=Ʈ;int ç=0;int Ģ=1;bool ť=true,Ǆ=true;if(Ʈ<0){ç=this.Ƭ.Count-1;Ģ=-1;Ǆ=false;}for(int u=ç;((u<
-this.Ƭ.Count)&&(u>=0));u+=Ģ){if(Ǆ){if((ť||!this.Ʋ)&&(this.Ƭ[u].ū<this.Ƭ[u].ƴ)){ť=false;ǃ=Ʈ;}else ǃ=0;}else{if((ť||!this.Ʋ)&&
+;}void ň(float Ʈ){float ǃ=Ʈ;int ç=0;int ģ=1;bool ť=true,Ǆ=true;if(Ʈ<0){ç=this.Ƭ.Count-1;ģ=-1;Ǆ=false;}for(int u=ç;((u<
+this.Ƭ.Count)&&(u>=0));u+=ģ){if(Ǆ){if((ť||!this.Ʋ)&&(this.Ƭ[u].ū<this.Ƭ[u].ƴ)){ť=false;ǃ=Ʈ;}else ǃ=0;}else{if((ť||!this.Ʋ)&&
 (this.Ƭ[u].ū>this.Ƭ[u].Ƴ)){ť=false;ǃ=Ʈ;}else ǃ=0;}this.Ƭ[u].ň(ǃ);for(int ǅ=0;ǅ<this.Ƭ[u].ư.Count;ǅ++)this.Ƭ[u].ư[ǅ].ň(ǃ);
-}if(N.O)R.Õ("Piston "+this.ĺ+" on at V "+Ʈ);}public void Š(){for(int u=0;u<this.Ƭ.Count;u++){this.Ƭ[u].Š();for(int ǅ=0;ǅ<
-this.Ƭ[u].ư.Count;ǅ++)this.Ƭ[u].ư[ǅ].Š();}if(N.O)R.Õ("Piston "+this.ĺ+" off");}public bool Ş(float ū){if(N.O)R.Õ("go at "+ū+
+}if(N.O)R.Õ("Piston "+this.Ļ+" on at V "+Ʈ);}public void Š(){for(int u=0;u<this.Ƭ.Count;u++){this.Ƭ[u].Š();for(int ǅ=0;ǅ<
+this.Ƭ[u].ư.Count;ǅ++)this.Ƭ[u].ư[ǅ].Š();}if(N.O)R.Õ("Piston "+this.Ļ+" off");}public bool Ş(float ū){if(N.O)R.Õ("go at "+ū+
 " position");bool ť=true;for(int u=0;u<this.Ƭ.Count;u++){float ǆ=0;if((ū<=this.Ƭ[u].ƴ)&&(ū>=0)){ǆ=ū;}else{if(ū<0)ǆ=0;else ǆ=this.Ƭ[
 u].ƴ;}ū-=this.Ƭ[u].ƴ;ť=ť&&this.Ƭ[u].Ş(ǆ);for(int ǅ=0;ǅ<this.Ƭ[u].ư.Count;ǅ++){bool Ǉ=this.Ƭ[u].ư[ǅ].Ş(ǆ);ť=ť&&Ǉ;}}return
 ť;}}class ƫ{IMyPistonBase Ƭ;bool ƺ=false;public float ū{get{float ƶ=((float)Math.Round(this.Ƭ.CurrentPosition*10)/10);if(
 this.ƺ)ƶ=this.ƴ-ƶ;return ƶ;}}public float Ʈ=0;public List<ƫ>ư=new List<ƫ>();public readonly float ƴ,Ƴ;public ƫ(IMyPistonBase
 ƻ,float Ƴ=-1,float ƴ=-1,bool ƺ=false,MyIni T=null){this.Ƭ=ƻ;this.ƺ=ƺ;float ǈ=Ƴ;float ǉ=ƴ;float Ǌ=Ƴ;float ǋ=ƴ;bool ǌ=false
-;bool Ǎ=false;if(T!=null&&T.ContainsKey("Piston","min")){string Ė=T.Get("Piston","min").ToString().Trim();Ǌ=T.Get(
+;bool Ǎ=false;if(T!=null&&T.ContainsKey("Piston","min")){string ė=T.Get("Piston","min").ToString().Trim();Ǌ=T.Get(
 "Piston","min").ToSingle(float.NaN);if(!float.IsNaN(Ǌ)&&!float.IsInfinity(Ǌ)){ǌ=true;}else{R.U("Invalid Piston min on '"+ƻ.
-CustomName+"': "+Ė);Ǌ=ǈ;}}if(T!=null&&T.ContainsKey("Piston","max")){string Ė=T.Get("Piston","max").ToString().Trim();ǋ=T.Get(
+CustomName+"': "+ė);Ǌ=ǈ;}}if(T!=null&&T.ContainsKey("Piston","max")){string ė=T.Get("Piston","max").ToString().Trim();ǋ=T.Get(
 "Piston","max").ToSingle(float.NaN);if(!float.IsNaN(ǋ)&&!float.IsInfinity(ǋ)){Ǎ=true;}else{R.U("Invalid Piston max on '"+ƻ.
-CustomName+"': "+Ė);ǋ=ǉ;}}if(ǌ&&(Ǌ<ƻ.LowestPosition||Ǌ>ƻ.HighestPosition)){R.U("Piston min is outside the physical limits on '"+ƻ.
+CustomName+"': "+ė);ǋ=ǉ;}}if(ǌ&&(Ǌ<ƻ.LowestPosition||Ǌ>ƻ.HighestPosition)){R.U("Piston min is outside the physical limits on '"+ƻ.
 CustomName+"'.");Ǌ=ǈ;ǌ=false;}if(Ǎ&&ǋ<ƻ.LowestPosition){R.U("Piston max is below the physical minimum on '"+ƻ.CustomName+"'.");ǋ=ǉ
 ;Ǎ=false;}if(Ǎ&&ǋ>ƻ.HighestPosition){R.U("Piston max exceeds the physical limit on '"+ƻ.CustomName+
 "' and will be clamped.");}if((ǌ||Ǎ)&&Ǌ>ǋ){R.U("Piston min is greater than max on '"+ƻ.CustomName+"'; using inherited limits.");Ǌ=ǈ;ǋ=ǉ;}Ƴ=Ǌ;ƴ=ǋ
@@ -230,16 +232,16 @@ CustomName+"'.");Ǌ=ǈ;ǌ=false;}if(Ǎ&&ǋ<ƻ.LowestPosition){R.U("Piston max is
 .MinLimit=Ƴ;this.Ƴ=Ƴ;this.ƴ=ƴ;if(this.ƺ)this.Ʈ=-ƻ.Velocity;else Ʈ=ƻ.Velocity;}public void ň(float Ʈ){this.Ƭ.Enabled=true;
 if(this.ƺ)this.Ƭ.Velocity=-Ʈ;else this.Ƭ.Velocity=Ʈ;this.Ʈ=Ʈ;}public void Š()=>this.Ƭ.Enabled=false;public bool Ş(float ū)
 {if(ū<this.Ƴ)ū=this.Ƴ;if(ū>this.ƴ)ū=this.ƴ;if(ū==this.ū)this.Ƭ.Enabled=false;else{if(this.ƺ)ū=this.ƴ-ū;this.Ƭ.Enabled=
-true;this.Ƭ.MoveToPosition(ū,Math.Abs(this.Ʈ));}return(ū==this.ū);}}class İ{String ĺ;List<ǎ>Ƭ=new List<ǎ>();public int ŉ=>
+true;this.Ƭ.MoveToPosition(ū,Math.Abs(this.Ʈ));}return(ū==this.ū);}}class ı{String Ļ;List<ǎ>Ƭ=new List<ǎ>();public int ŉ=>
 this.Ƭ[this.Ǐ].ŉ;float ƭ;float Ʈ{get{return ƭ;}set{ƭ=value;for(int u=0;u<this.Ƭ.Count;u++)this.Ƭ[u].Ʈ=value;}}static bool ǐ=
-false;int Ǐ=0;İ(String ĺ,int Ƴ=-361,int ƴ=361,bool Ƶ=false){this.ĺ=ĺ;IMyMotorStator ƶ=(IMyMotorStator)F.GetBlockWithName(ĺ);
-if(ƶ==null){List<IMyTerminalBlock>Ǒ=ŵ(ĺ);if(Ǒ==null){if(!Ƶ){throw new System.InvalidOperationException("'"+ĺ+"' not found"
+false;int Ǐ=0;ı(String Ļ,int Ƴ=-361,int ƴ=361,bool Ƶ=false){this.Ļ=Ļ;IMyMotorStator ƶ=(IMyMotorStator)F.GetBlockWithName(Ļ);
+if(ƶ==null){List<IMyTerminalBlock>Ǒ=ŵ(Ļ);if(Ǒ==null){if(!Ƶ){throw new System.InvalidOperationException("'"+Ļ+"' not found"
 );}else{return;}}for(int u=0;u<Ǒ.Count;u++){IMyMotorStator ǒ=Ǒ[u]as IMyMotorStator;MyIni T=Ŋ(ǒ);if(T!=null&&T.Get("Rotor"
 ,"main").ToBoolean(false))this.Ǐ=u;this.Ƭ.Add(new ǎ(ǒ,Ƴ,ƴ,T));}this.Ʈ=this.Ƭ[this.Ǐ].Ʈ;}else{this.Ƭ.Add(new ǎ(ƶ,Ƴ,ƴ,Ŋ(ƶ))
-);this.Ʈ=this.Ƭ[0].Ʈ;}if(İ.ǐ){R.Õ("'"+this.ĺ+"' a='"+this.ŉ+"'");R.Õ(Ƴ+" -> "+ƴ);}}public static İ ŷ(String ĺ,int Ƴ=-361,
-int ƴ=361){İ Ǔ=new İ(ĺ,Ƴ,ƴ,Ƶ:true);return Ǔ.Ƭ.Count==0?null:Ǔ;}public void ň(float Ʈ){this.Ʈ=Ʈ;for(int u=0;u<this.Ƭ.Count;u
-++){this.Ƭ[u].ň(Ʈ);}if(İ.ǐ)R.Õ(this.ĺ+" at V="+Ʈ+"RPM");}public void Š(){for(int u=0;u<this.Ƭ.Count;u++){this.Ƭ[u].Š();}if
-(İ.ǐ)R.Õ("'"+this.ĺ+"' off");}}class ǎ{IMyMotorStator Ƭ;bool ƺ=false;public int ŉ{get{int ŉ=0;if(this.ƺ)ŉ=360-this.ǔ;else
+);this.Ʈ=this.Ƭ[0].Ʈ;}if(ı.ǐ){R.Õ("'"+this.Ļ+"' a='"+this.ŉ+"'");R.Õ(Ƴ+" -> "+ƴ);}}public static ı ŷ(String Ļ,int Ƴ=-361,
+int ƴ=361){ı Ǔ=new ı(Ļ,Ƴ,ƴ,Ƶ:true);return Ǔ.Ƭ.Count==0?null:Ǔ;}public void ň(float Ʈ){this.Ʈ=Ʈ;for(int u=0;u<this.Ƭ.Count;u
+++){this.Ƭ[u].ň(Ʈ);}if(ı.ǐ)R.Õ(this.Ļ+" at V="+Ʈ+"RPM");}public void Š(){for(int u=0;u<this.Ƭ.Count;u++){this.Ƭ[u].Š();}if
+(ı.ǐ)R.Õ("'"+this.Ļ+"' off");}}class ǎ{IMyMotorStator Ƭ;bool ƺ=false;public int ŉ{get{int ŉ=0;if(this.ƺ)ŉ=360-this.ǔ;else
 ŉ=this.ǔ;ŉ%=360;return ŉ;}}int ǔ{get{int ŉ=(int)Math.Round(this.Ƭ.Angle*180/Math.PI);ŉ+=this.Ǖ;while(ŉ<0)ŉ+=360;while(ŉ>=
 360){ŉ-=360;}return ŉ;}}public float Ʈ=0;readonly float ƴ,Ƴ;int Ǖ=0;bool ǖ=>this.Ƭ.RotorLock;public bool Ǘ=false;public ǎ(
 IMyMotorStator ǒ,float Ƴ=-361,float ƴ=361,MyIni T=null){this.Ƭ=ǒ;this.ƺ=T!=null&&T.Get("Rotor","reverse").ToBoolean(false);if(T!=null)
@@ -250,7 +252,7 @@ string.IsNullOrEmpty(ǘ)&&!int.TryParse(ǘ,out this.Ǖ)){R.U("Invalid Rotor shif
 this.ǖ)this.Ƭ.RotorLock=false;if(this.ƺ)this.Ƭ.TargetVelocityRPM=-Ʈ;else this.Ƭ.TargetVelocityRPM=Ʈ;this.Ʈ=Ʈ;}public void Š(
 ){this.Ƭ.Enabled=false;if(this.Ǘ)this.Ƭ.RotorLock=true;}}static MyIni Ŋ(IMyTerminalBlock Q){MyIni T=new MyIni();
 MyIniParseResult ć;if(!T.TryParse(Q.CustomData,out ć)){R.U("Invalid CustomData on '"+Q.CustomName+"': "+ć.ToString());return null;}
-return T;}static List<IMyTerminalBlock>ŵ(string ĺ){IMyBlockGroup Ǚ=F.GetBlockGroupWithName(ĺ);if(Ǚ==null){R.U("group '"+ĺ+
+return T;}static List<IMyTerminalBlock>ŵ(string Ļ){IMyBlockGroup Ǚ=F.GetBlockGroupWithName(Ļ);if(Ǚ==null){R.U("group '"+Ļ+
 "' not found!");return null;}List<IMyTerminalBlock>ë=new List<IMyTerminalBlock>();Ǚ.GetBlocks(ë);return ë;}static List<
 IMyTerminalBlock>Ÿ(long ď){List<IMyTerminalBlock>ë=new List<IMyTerminalBlock>();if(ď!=0)F.GetBlocksOfType(ë,Q=>Q.CubeGrid.EntityId==ď);
 return ë;}class G{List<J>ǚ=new List<J>();List<Ǜ>ǜ=new List<Ǜ>();static public bool H=false,I=false;static bool ǝ=true,Ǟ=false;
@@ -262,7 +264,7 @@ bool ǩ=ǣ<=1||(ǥ?!string.IsNullOrEmpty(Ǩ):Ǧ==0);if(string.IsNullOrEmpty(Ǩ)&
 IsNullOrEmpty(Ǩ))Ǩ=ǧ(T,"Log");this.ǜ.Add(new Ǜ(Ǫ,Ǩ,true));}else{this.U("Block '"+Q.CustomName+"' does not provide a text surface.");}
 }}}public void Ù()=>this.ǚ.Clear();public void Õ(){string ǫ="";if(G.I){ǫ=ǟ[Ǡ]+"\n";Ǡ=(Ǡ+1)%ǟ.Length;}string ǭ=ǫ+Ǭ(null);
 foreach(Ǜ Ǯ in this.ǜ)Ǯ.ǯ.WriteText(Ǯ.ǰ?ǫ+Ǭ(Ǯ.s):"");if(G.H)E(ǭ);}public void Õ(String Ǳ,String Ǯ="Debug"){int u;if(G.ǝ||(Ǯ==
-"Error")){u=this.ǚ.FindIndex(ū=>ū.ĺ==Ǯ);if(u>-1)this.ǚ[u].ǲ(Ǳ);else this.ǚ.Add(new J(Ǯ,Ǳ));}}public void U(String Ǳ)=>this.Õ(Ǳ,
+"Error")){u=this.ǚ.FindIndex(ū=>ū.Ļ==Ǯ);if(u>-1)this.ǚ[u].ǲ(Ǳ);else this.ǚ.Add(new J(Ǯ,Ǳ));}}public void U(String Ǳ)=>this.Õ(Ǳ,
 "Error");MyIni ǡ(IMyTerminalBlock Q){string ǳ=Q.CustomData;if(string.IsNullOrWhiteSpace(ǳ)||ǳ.IndexOf("[Log",StringComparison.
 OrdinalIgnoreCase)<0){return null;}MyIni T=new MyIni();MyIniParseResult ć;if(!T.TryParse(ǳ,out ć)){this.U("Invalid CustomData on '"+Q.
 CustomName+"': "+ć.ToString());return null;}return T;}bool Ǥ(MyIni T,int ǣ,string Ǵ){if(T==null)return false;List<string>ǵ=new
@@ -270,12 +272,12 @@ List<string>();T.GetSections(ǵ);bool Ƕ=false;foreach(string ß in ǵ){if(!ß.S
 OrdinalIgnoreCase))continue;Ƕ=true;int Ǧ;string Ƿ=ß.Substring("Log.".Length);if(!int.TryParse(Ƿ,out Ǧ)||Ǧ<0||Ǧ>=ǣ){this.U(
 "Invalid log surface section ["+ß+"] on '"+Ǵ+"'.");}}return Ƕ;}string ǧ(MyIni T,string ß){if(T==null)return null;string Ǩ=T.Get(ß,"display").ToString()
 .Trim();return string.IsNullOrEmpty(Ǩ)?null:Ǩ;}string Ǭ(string Ǩ){StringBuilder Ǳ=new StringBuilder();foreach(J Z in this
-.ǚ){if(Ǩ==null||string.Equals(Z.ĺ,Ǩ,StringComparison.OrdinalIgnoreCase)){Ǳ.Append(G.Ǟ?Z.Ǹ():Z.ToString()).Append("\n");}}
-return Ǳ.ToString();}class Ǜ{public IMyTextSurface ǯ;public string s;public bool ǰ;public Ǜ(IMyTextSurface Ǫ,string ĺ,bool ǩ){
-this.ǯ=Ǫ;this.s=ĺ;this.ǰ=ǩ;}}}class J{public String ĺ;List<String>ǚ=new List<string>();static int ǹ=10;bool Ǻ=true;public J(
-string ĺ,String ǚ){this.ĺ=ĺ;this.ǚ.Add(ǚ);}public void ǲ(String ǚ){if((this.ǚ.Count>=J.K)&&this.Ǻ)this.ǚ.RemoveAt(0);this.ǚ.
+.ǚ){if(Ǩ==null||string.Equals(Z.Ļ,Ǩ,StringComparison.OrdinalIgnoreCase)){Ǳ.Append(G.Ǟ?Z.Ǹ():Z.ToString()).Append("\n");}}
+return Ǳ.ToString();}class Ǜ{public IMyTextSurface ǯ;public string s;public bool ǰ;public Ǜ(IMyTextSurface Ǫ,string Ļ,bool ǩ){
+this.ǯ=Ǫ;this.s=Ļ;this.ǰ=ǩ;}}}class J{public String Ļ;List<String>ǚ=new List<string>();static int ǹ=10;bool Ǻ=true;public J(
+string Ļ,String ǚ){this.Ļ=Ļ;this.ǚ.Add(ǚ);}public void ǲ(String ǚ){if((this.ǚ.Count>=J.K)&&this.Ǻ)this.ǚ.RemoveAt(0);this.ǚ.
 Add(ǚ);}public override String ToString(){List<string>Z;if(this.ǚ.Count>J.K)Z=this.ǚ.GetRange(this.ǚ.Count-J.K,J.K);else Z=
-this.ǚ;return this.ĺ+":\n"+String.Join("\n",Z.ToArray())+"\n";}public string Ǹ()=>this.ĺ+":\n"+String.Join("\n",this.ǚ.
+this.ǚ;return this.Ļ+":\n"+String.Join("\n",Z.ToArray())+"\n";}public string Ǹ()=>this.Ļ+":\n"+String.Join("\n",this.ǚ.
 ToArray())+"\n";public static int K{get{return ǹ;}set{ǹ=Math.Max(1,value);}}}
 }
 static class ú{static string[]ǻ=new string[]{"BulletproofGlass","Computer","Construction","Detector","Display",
@@ -288,5 +290,5 @@ string ý(int ü)=>ǻ[ü];static Dictionary<string,int[]>ǽ(){Dictionary<string,
 string.Empty;int Ȃ=0;while(Ȃ<Ǽ.Length){int Ȅ=ȃ(Ǽ[Ȃ])*36+ȃ(Ǽ[Ȃ+1]);Ȃ+=2;int ȅ=Ǽ.IndexOf(':',Ȃ);string Ȇ=ȁ.Substring(0,Ȅ)+Ǽ.
 Substring(Ȃ,ȅ-Ȃ);Ȃ=ȅ+1;List<int>ȇ=new List<int>();while(Ǽ[Ȃ]!=';'){int ü=Ȉ(Ǽ[Ȃ]);Ȃ++;int ÿ;if(Ǽ[Ȃ]=='['){int ȉ=Ǽ.IndexOf(']',Ȃ);ÿ
 =int.Parse(Ǽ.Substring(Ȃ+1,ȉ-Ȃ-1));Ȃ=ȉ+1;}else{ÿ=ȃ(Ǽ[Ȃ]);Ȃ++;}ȇ.Add(ü);ȇ.Add(ÿ);if(Ǽ[Ȃ]=='.'){Ȃ++;}}Ȁ.Add(Ȇ,ȇ.ToArray());
-ȁ=Ȇ;Ȃ++;}return Ȁ;}static int ȃ(char Ė){if(Ė>='0'&&Ė<='9'){return Ė-'0';}return Ė-'A'+10;}static int Ȉ(char Ė){if(Ė>='A'
-&&Ė<='Z'){return Ė-'A';}if(Ė>='a'&&Ė<='z'){return Ė-'a'+26;}if(Ė>='0'&&Ė<='9'){return Ė-'0'+52;}return Ė=='-'?62:63;}
+ȁ=Ȇ;Ȃ++;}return Ȁ;}static int ȃ(char ė){if(ė>='0'&&ė<='9'){return ė-'0';}return ė-'A'+10;}static int Ȉ(char ė){if(ė>='A'
+&&ė<='Z'){return ė-'A';}if(ė>='a'&&ė<='z'){return ė-'a'+26;}if(ė>='0'&&ė<='9'){return ė-'0'+52;}return ė=='-'?62:63;}
