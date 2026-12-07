@@ -23,10 +23,7 @@ namespace IngameScript
 {
     public partial class Program : MyGridProgram
     {
-        public const int PrinterComponentStockThreshold = 10;
-        public const float defaultWorkingVelocity=0.5f;
-        public const float defaultRPM=3f;
-        public const float defaultHomingVelocity=1f;
+        
         #region mdk preserve
         public enum state
         {
@@ -43,6 +40,10 @@ namespace IngameScript
             rotor
         }
         #endregion
+        public const int PrinterComponentStockThreshold = 10;
+        public const float defaultWorkingVelocity=0.5f;
+        public const float defaultRPM=3f;
+        public const float defaultHomingVelocity=1f;
         public Program()
         {
             mEcho = Echo;
