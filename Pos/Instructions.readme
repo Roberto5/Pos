@@ -25,6 +25,7 @@ componentStockThreshold=10 ;component threshold below which the printer stops wa
 rotorVelocityRPM=3
 pistonWorkingVelocity=0.5
 pistonHomingVelocity=1
+triggerblock=<nameoftriggerblock> ; a block (or group) that will enabled when printer start
 ```
 
 ### Required Groups

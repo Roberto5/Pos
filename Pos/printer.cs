@@ -65,6 +65,7 @@ namespace IngameScript
             private int? maxXStep;
             private int? minYStep;
             private int? maxYStep;
+            public List<IMyTerminalBlock> triggerBlocks = null;
             private HashSet<string> axisBoundClampWarnings = new HashSet<string>();
 
             /**
@@ -229,6 +230,19 @@ namespace IngameScript
                 this.minYStep = configuredMinYStep;
                 this.maxYStep = configuredMaxYStep;
                 this.axisBoundClampWarnings.Clear();
+
+                string name = ini.Get("Printer", "trigger").ToString();
+                IMyTerminalBlock triggerBlock = MyGTS.GetBlockWithName(name);
+                if (triggerBlock == null)
+                {
+                    this.triggerBlocks = getBlocks(name);
+                }
+                else
+                {
+                    this.triggerBlocks = new List<IMyTerminalBlock>();
+                    this.triggerBlocks.Add(triggerBlock);
+                }
+
                 return true;
             }
 
@@ -458,20 +472,23 @@ namespace IngameScript
                 switch (this.State)
                 {
                     case state.goHome:
-                        color = new Color(0, 255, 0);
+                        color = new Color(0, 255, 0);// verde
                         blink = true;
                         break;
                     case state.start:
+                        color = new Color(255, 255, 0);// giallo
+                        blink = true;
+                        break;
                     case state.waitForWelding:
-                        color = new Color(255, 255, 0);
+                        color = new Color(255, 165, 0); // arancio
                         blink = true;
                         break;
                     case state.pause:
-                        color = new Color(0, 0, 255);
+                        color = new Color(0, 0, 255); // blu
                         blink = true;
                         break;
                     case state.error:
-                        color = new Color(255, 0, 0);
+                        color = new Color(255, 0, 0); // rosso
                         blink = false;
                         break;
                     default:

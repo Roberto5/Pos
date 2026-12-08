@@ -70,9 +70,9 @@ namespace IngameScript
                 }
             }
             legacyStateString = ini.Get("Printer", "StateOfPrinter").ToString();
-
             Runtime.UpdateFrequency=UpdateFrequency.Once;
         }
+        
         static System.Action<String> mEcho;  // A pointer to the Echo method
         static IMyGridTerminalSystem MyGTS;  // A pointer to the grid terminal system
         public List<item> cargoItems = new List<item>();
@@ -127,7 +127,6 @@ namespace IngameScript
 
             List<string> configurationErrors = new List<string>();
             List<PrinterMonitor> activePrinters = discoverPrinters(configurationErrors);
-            //@todo cercare il gruppo nome printer e gestire le stampanti attive
 
             processPrinterCommand(argument, activePrinters);
 
@@ -142,7 +141,7 @@ namespace IngameScript
                 cargoComponentAmounts[cargoItems[itemIndex].Type] = cargoItems[itemIndex].Amount;
             }
 
-            // controllo lo stato di tutte le stampanti attive
+            // ********************controllo lo stato di tutte le stampanti attive***********************
             for (int printerIndex = 0; printerIndex < activePrinters.Count; printerIndex++)
             {
                 PrinterMonitor printer = activePrinters[printerIndex];
@@ -159,7 +158,16 @@ namespace IngameScript
                     printer.updateConstructionState(this);
 
                 }
+
                 printer.control();
+                if (printer.State==state.start)
+                {
+                    printer.triggerBlocks?.ForEach(item => (item as IMyFunctionalBlock).Enabled=true);
+                }
+                else
+                {
+                    printer.triggerBlocks?.ForEach(item => (item as IMyFunctionalBlock).Enabled=false);
+                }
                 bool thisPrinterIsActive = (printer.State == state.goHome) ||
                    (printer.State == state.pause) ||
                    (printer.State == state.start) ||
