@@ -118,7 +118,7 @@ namespace IngameScript
         public void Main(string argument, UpdateType updateSource)
         {
             // pulisco lo schermo
-            LCD.Write("");
+            LCD.Write("",false);
 
             cargoScanElapsed += Runtime.TimeSinceLastRun;
             if (!hasScannedCargo || cargoScanElapsed.TotalSeconds >= 5)

@@ -141,15 +141,15 @@ Q.ToString()+"'"+Storage);Storage="";return;}}foreach(k n in l.Values){state q=n
 .u),"StateOfPrinter",q.ToString());for(int w=0;w<n.ª.Length;w++)R.Set(s(n.u),"Step"+w,n.ª[w]);}Storage=R.ToString();}
 public void
  Main
-(string µ,UpdateType º){U.À("");m+=Runtime.TimeSinceLastRun;if(!h||m.TotalSeconds>=5){Á();h=true;m=TimeSpan.Zero;}List<
-string>Â=new List<string>();List<k>Ä=Ã(Â);Å(µ,Ä);e.Clear();f.Clear();g=false;bool Æ=false;Dictionary<MyItemType,MyFixedPoint>Ç
-=new Dictionary<MyItemType,MyFixedPoint>();for(int È=0;È<d.Count;È++){Ç[d[È].É]=d[È].Ê;}for(int Ë=0;Ë<Ä.Count;Ë++){k n=Ä[
-Ë];bool Í=n.Ì();SortedDictionary<string,MyFixedPoint>Ð=Î(n.Ï);n.Ñ(Ð,Ç,(MyFixedPoint)n.Ò);if(n.o==state.start||n.o==state.
-waitForWelding){n.Ó(this);}n.Ô();if(n.o==state.start){n.Õ?.ForEach(c=>(c as IMyFunctionalBlock).Enabled=true);n.Ö?.ForEach(c=>(c as
-IMyFunctionalBlock).Enabled=false);}else{n.Õ?.ForEach(c=>(c as IMyFunctionalBlock).Enabled=false);n.Ö?.ForEach(c=>(c as IMyFunctionalBlock
-).Enabled=true);}bool Ø=(n.o==state.goHome)||(n.o==state.pause)||(n.o==state.start)||(n.o==state.waitForWelding)||(n.o==
-state.error);n.Ù();Æ=Æ||Ø;U.À(n.u+": "+n.o+(Í?" (blueprint avanzato)":""));n.Ú();}if(!Æ)Runtime.UpdateFrequency=
-UpdateFrequency.None;else Runtime.UpdateFrequency=UpdateFrequency.Update10;g=f.Count>0;for(int Û=0;Û<Â.Count;Û++){P.S(
+(string µ,UpdateType º){U.À("",false);m+=Runtime.TimeSinceLastRun;if(!h||m.TotalSeconds>=5){Á();h=true;m=TimeSpan.Zero;}
+List<string>Â=new List<string>();List<k>Ä=Ã(Â);Å(µ,Ä);e.Clear();f.Clear();g=false;bool Æ=false;Dictionary<MyItemType,
+MyFixedPoint>Ç=new Dictionary<MyItemType,MyFixedPoint>();for(int È=0;È<d.Count;È++){Ç[d[È].É]=d[È].Ê;}for(int Ë=0;Ë<Ä.Count;Ë++){k n
+=Ä[Ë];bool Í=n.Ì();SortedDictionary<string,MyFixedPoint>Ð=Î(n.Ï);n.Ñ(Ð,Ç,(MyFixedPoint)n.Ò);if(n.o==state.start||n.o==
+state.waitForWelding){n.Ó(this);}n.Ô();if(n.o==state.start){n.Õ?.ForEach(c=>(c as IMyFunctionalBlock).Enabled=true);n.Ö?.
+ForEach(c=>(c as IMyFunctionalBlock).Enabled=false);}else{n.Õ?.ForEach(c=>(c as IMyFunctionalBlock).Enabled=false);n.Ö?.ForEach
+(c=>(c as IMyFunctionalBlock).Enabled=true);}bool Ø=(n.o==state.goHome)||(n.o==state.pause)||(n.o==state.start)||(n.o==
+state.waitForWelding)||(n.o==state.error);n.Ù();Æ=Æ||Ø;U.À(n.u+": "+n.o+(Í?" (blueprint avanzato)":""));n.Ú();}if(!Æ)Runtime.
+UpdateFrequency=UpdateFrequency.None;else Runtime.UpdateFrequency=UpdateFrequency.Update10;g=f.Count>0;for(int Û=0;Û<Â.Count;Û++){P.S(
 "Errore configurazione: "+Â[Û]);}if(g){U.À("Unsupported blocks:");for(int w=0;w<f.Count;w++){U.À(f[w]);}}P.Ü();P.Ý();}state â(string Þ,int ß){
 string à=R.Get(s(Þ),"StateOfPrinter").ToString();if(string.IsNullOrEmpty(à)&&ß==1){à=T;}state á;if(Enum.TryParse(à,true,out á)
 ){return á;}if(!string.IsNullOrEmpty(à)){P.S("Unable to parse StateOfPrinter for '"+Þ+"': "+à);}return state.stop;}void ç
@@ -292,7 +292,7 @@ InvalidOperationException("The grid terminal system is not initialized.");MyIni 
 "LCDHandler configuration");List<IMyTerminalBlock>ï=new List<IMyTerminalBlock>();F.GetBlocksOfType(ï,O=>O.CustomName.IndexOf(Ʒ,StringComparison.
 OrdinalIgnoreCase)>=0);for(int ð=0;ð<ï.Count;ð++){IMyTerminalBlock O=ï[ð];MyIni Ƽ;try{Ƽ=ƹ(O.CustomData,O.CustomName);ƽ ƾ=ƻ(ƺ,Ƽ,O.
 CustomName);ƿ(O,ƾ);}catch(FormatException Ė){P.S(Ė.Message);}}this.Ƶ.Sort(ǀ);if(this.Ƶ.Count==0)P.S(
-"No text surfaces found for LCD search '"+Ʒ+"'.");}public void À(string ǁ,bool ǂ=false){if(ǁ==null)throw new ArgumentNullException("text");string ǃ=ǂ?this.ƶ+ǁ:ǁ;
+"No text surfaces found for LCD search '"+Ʒ+"'.");}public void À(string ǁ,bool ǂ=true){if(ǁ==null)throw new ArgumentNullException("text");string ǃ=ǂ?this.ƶ+ǁ:ǁ;
 if(ǃ!=this.ƶ){for(int Ǆ=0;Ǆ<this.Ƶ.Count;Ǆ++)this.Ƶ[Ǆ].ǅ=0f;}this.ƶ=ǃ;ǆ();Ǉ();}void ƿ(IMyTerminalBlock O,ƽ ƾ){
 IMyTextSurfaceProvider ǈ=O as IMyTextSurfaceProvider;if(ǈ!=null){for(int ǉ=0;ǉ<ǈ.SurfaceCount;ǉ++){this.Ƶ.Add(new ƴ(O,ǈ.GetSurface(ǉ),ǉ,ƾ));}
 return;}IMyTextSurface Ǌ=O as IMyTextSurface;if(Ǌ!=null){this.Ƶ.Add(new ƴ(O,Ǌ,0,ƾ));return;}P.S("Block '"+O.CustomName+
