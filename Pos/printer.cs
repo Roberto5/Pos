@@ -243,6 +243,8 @@ namespace IngameScript
                     this.triggerBlocks = new List<IMyTerminalBlock>();
                     this.triggerBlocks.Add(triggerBlock);
                 }
+                name="";
+                triggerBlock=null;
                 name = ini.Get("Printer", "antiTrigger").ToString();
                 triggerBlock = MyGTS.GetBlockWithName(name);
                 if (triggerBlock == null)
