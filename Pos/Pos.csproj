@@ -35,6 +35,9 @@
     <Compile Include="/home/Roberto/workspace/shared file/log.cs"
              Link="Shared/log.cs" />
 
+    <Compile Include="/home/Roberto/workspace/shared file/lcd.cs"
+             Link="Shared/lcd.cs" />
+
     <Compile Include="/home/Roberto/workspace/shared file/function.cs"
              Link="Shared/function.cs" />
     <Compile Include="/home/Roberto/workspace/shared file/piston.cs"

@@ -66,6 +66,7 @@ namespace IngameScript
             private int? minYStep;
             private int? maxYStep;
             public List<IMyTerminalBlock> triggerBlocks = null;
+            public List<IMyTerminalBlock> antiTriggerBlocks = null;
             private HashSet<string> axisBoundClampWarnings = new HashSet<string>();
 
             /**
@@ -242,6 +243,17 @@ namespace IngameScript
                     this.triggerBlocks = new List<IMyTerminalBlock>();
                     this.triggerBlocks.Add(triggerBlock);
                 }
+                name = ini.Get("Printer", "antiTrigger").ToString();
+                triggerBlock = MyGTS.GetBlockWithName(name);
+                if (triggerBlock == null)
+                {
+                    this.antiTriggerBlocks = getBlocks(name);
+                }
+                else
+                {
+                    this.antiTriggerBlocks = new List<IMyTerminalBlock>();
+                    this.antiTriggerBlocks.Add(triggerBlock);
+                }
 
                 return true;
             }
@@ -335,7 +347,8 @@ namespace IngameScript
                 this.currentStep[0] = 1;
                 this.currentStep[1] = 0;
                 this.currentStep[2] = nextZ;
-                L.Print(Name + ": piano Z " + nextZ + "/" + maxZ + ".", "printer");
+                LCD.Write(Name + ": piano Z " + nextZ + "/" + maxZ + ".");
+                //L.Print(Name + ": piano Z " + nextZ + "/" + maxZ + ".", "printer");
                 return true;
             }
 
@@ -348,13 +361,15 @@ namespace IngameScript
                 bool b = false;
                 //*****************************progress bar
                 for (int i = 0; i < 3; i++)
-                    L.Print("step[" + i + "]: " + (this.type == typePrinter.axis ? this.maxStep[i] - this.currentStep[i] : this.currentStep[i]), "printer");
+                    LCD.Write("step[" + i + "]: " + (this.type == typePrinter.axis ? this.maxStep[i] - this.currentStep[i] : this.currentStep[i]));
+                //L.Print("step[" + i + "]: " + (this.type == typePrinter.axis ? this.maxStep[i] - this.currentStep[i] : this.currentStep[i]), "printer");
                 int total = 0, partial = 0;
 
 
                 if (total > 0)
                 {
-                    L.Print("advancement:" + (partial * 100 / total) + "%", "printer");
+                    LCD.Write("advancement:" + (partial * 100 / total) + "%");
+                    //L.Print("advancement:" + (partial * 100 / total) + "%", "printer");
                 }
                 if (this.totalBlueprintBlocks > 0 && this.Projector.IsProjecting)
                 {
@@ -371,7 +386,8 @@ namespace IngameScript
                     int percent = Math.Min(
                         100,
                         (int)((double)completedBlocks * 100 / this.totalBlueprintBlocks));
-                    L.Print("printing completed: " + percent + "%", "printer");
+                    LCD.Write("printing completed: " + percent + "%");
+                    //L.Print("printing completed: " + percent + "%", "printer");
                 }
                 if (this.State == state.error)
                 {
@@ -745,12 +761,12 @@ namespace IngameScript
             {
                 if (this.LowStockComponents.Count > 0)
                 {
-
-
-                    L.Print(Name + ": aspettando risorse", "printer");
+                    LCD.Write(Name + ": aspettando risorse");
+                    //L.Print(Name + ": aspettando risorse", "printer");
                     foreach (MyItemType componentType in LowStockComponents)
                     {
-                        L.Print(componentType.SubtypeId + "\n", "printer");
+                        LCD.Write(componentType.SubtypeId + "\n");
+                        //L.Print(componentType.SubtypeId + "\n", "printer");
                     }
                 }
             }

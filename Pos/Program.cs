@@ -71,6 +71,7 @@ namespace IngameScript
             }
             legacyStateString = ini.Get("Printer", "StateOfPrinter").ToString();
             Runtime.UpdateFrequency=UpdateFrequency.Once;
+            LCD=new LCDHandler("[Printer]");
         }
         
         static System.Action<String> mEcho;  // A pointer to the Echo method
@@ -80,6 +81,7 @@ namespace IngameScript
         public List<string> unsupportedBlocks = new List<string>();
         public bool hasUnsupportedBlocks;
         static Log L;
+        static LCDHandler LCD;
 
         Dictionary<string, PrinterMonitor> printers =
             new Dictionary<string, PrinterMonitor>(StringComparer.OrdinalIgnoreCase);
@@ -115,7 +117,8 @@ namespace IngameScript
         }
         public void Main(string argument, UpdateType updateSource)
         {
-
+            // pulisco lo schermo
+            LCD.Write("");
 
             cargoScanElapsed += Runtime.TimeSinceLastRun;
             if (!hasScannedCargo || cargoScanElapsed.TotalSeconds >= 5)
@@ -163,10 +166,12 @@ namespace IngameScript
                 if (printer.State==state.start)
                 {
                     printer.triggerBlocks?.ForEach(item => (item as IMyFunctionalBlock).Enabled=true);
+                    printer.antiTriggerBlocks?.ForEach(item => (item as IMyFunctionalBlock).Enabled=false);
                 }
                 else
                 {
                     printer.triggerBlocks?.ForEach(item => (item as IMyFunctionalBlock).Enabled=false);
+                    printer.antiTriggerBlocks?.ForEach(item => (item as IMyFunctionalBlock).Enabled=true);
                 }
                 bool thisPrinterIsActive = (printer.State == state.goHome) ||
                    (printer.State == state.pause) ||
@@ -175,9 +180,10 @@ namespace IngameScript
                    (printer.State == state.error);
                 printer.light();
                 onePrinterIsActive = onePrinterIsActive || thisPrinterIsActive;
-
-                L.Print(printer.Name + ": " + printer.State
-                    + (blueprintAdvanced ? " (blueprint avanzato)" : ""), "printer");
+                // a che serve blurprintAdvanced?
+                LCD.Write(printer.Name + ": " + printer.State
+                    + (blueprintAdvanced ? " (blueprint avanzato)" : ""));
+                //L.Print(printer.Name + ": " + printer.State + (blueprintAdvanced ? " (blueprint avanzato)" : ""), "printer");
                 printer.printLowStock();
             }
             if (!onePrinterIsActive) Runtime.UpdateFrequency = UpdateFrequency.None;
@@ -202,10 +208,12 @@ namespace IngameScript
 
             if (hasUnsupportedBlocks)
             {
-                L.Print("Unsupported blocks:", "printer");
+                //L.Print("Unsupported blocks:", "printer");
+                LCD.Write("Unsupported blocks:");
                 for (int i = 0; i < unsupportedBlocks.Count; i++)
                 {
-                    L.Print(unsupportedBlocks[i], "printer");
+                    //L.Print(unsupportedBlocks[i], "printer");
+                    LCD.Write(unsupportedBlocks[i]);
                 }
             }
             L.Print();
