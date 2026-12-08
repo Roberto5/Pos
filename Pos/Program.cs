@@ -118,7 +118,7 @@ namespace IngameScript
         public void Main(string argument, UpdateType updateSource)
         {
             // pulisco lo schermo
-            LCD.Write("",false);
+            LCD.Clear();
 
             cargoScanElapsed += Runtime.TimeSinceLastRun;
             if (!hasScannedCargo || cargoScanElapsed.TotalSeconds >= 5)
@@ -186,7 +186,7 @@ namespace IngameScript
                 //L.Print(printer.Name + ": " + printer.State + (blueprintAdvanced ? " (blueprint avanzato)" : ""), "printer");
                 printer.printLowStock();
             }
-            if (!onePrinterIsActive) Runtime.UpdateFrequency = UpdateFrequency.None;
+            if (!onePrinterIsActive && !LCD.RequiresUpdates) Runtime.UpdateFrequency = UpdateFrequency.None;
             else Runtime.UpdateFrequency=UpdateFrequency.Update10;
             hasUnsupportedBlocks = unsupportedBlocks.Count > 0;
             for (int errorIndex = 0; errorIndex < configurationErrors.Count; errorIndex++)
@@ -216,8 +216,9 @@ namespace IngameScript
                     LCD.Write(unsupportedBlocks[i]);
                 }
             }
+            LCD.Update(Runtime.TimeSinceLastRun.TotalSeconds);
             L.Print();
-            L.clear();
+           //L.clear();
         }
 
         state loadPrinterState(string printerName, int configuredPrinterCount)
