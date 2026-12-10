@@ -346,55 +346,7 @@ namespace IngameScript
         {
             return "Printer:" + printerName;
         }
-
-        public void scanCargo()
-        {
-            cargoItems.Clear();
-
-            List<IMyTerminalBlock> blocks = new List<IMyTerminalBlock>();
-            MyGTS.GetBlocks(blocks);
-
-            for (int blockIndex = 0; blockIndex < blocks.Count; blockIndex++)
-            {
-                IMyTerminalBlock block = blocks[blockIndex];
-                int inventoryCount = block.InventoryCount;
-
-                for (int inventoryIndex = 0; inventoryIndex < inventoryCount; inventoryIndex++)
-                {
-                    List<MyInventoryItem> inventoryItems = new List<MyInventoryItem>();
-                    block.GetInventory(inventoryIndex).GetItems(inventoryItems);
-
-                    for (int inventoryItemIndex = 0; inventoryItemIndex < inventoryItems.Count; inventoryItemIndex++)
-                    {
-                        MyInventoryItem inventoryItem = inventoryItems[inventoryItemIndex];
-                        if (inventoryItem.Type.TypeId != "MyObjectBuilder_Component")
-                        {
-                            continue;
-                        }
-
-                        item catalogItem = null;
-
-                        for (int catalogIndex = 0; catalogIndex < cargoItems.Count; catalogIndex++)
-                        {
-                            if (cargoItems[catalogIndex].Type.Equals(inventoryItem.Type))
-                            {
-                                catalogItem = cargoItems[catalogIndex];
-                                break;
-                            }
-                        }
-
-                        if (catalogItem == null)
-                        {
-                            cargoItems.Add(new item(inventoryItem.Type, inventoryItem.Amount));
-                        }
-                        else
-                        {
-                            catalogItem.Amount += inventoryItem.Amount;
-                        }
-                    }
-                }
-            }
-        }
+        
 
     }
 }
